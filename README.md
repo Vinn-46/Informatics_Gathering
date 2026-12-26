@@ -12,8 +12,8 @@ C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE registrasi_acara CHARAC
 ```
 Minimize XAMPP
 ### Buka GitHub Desktop
-Klik "Vinn-46/Informatics_Gathering"
-Klik "Clone Vinn-46/Informatics_Gathering"
+- Klik "Vinn-46/Informatics_Gathering"
+- Klik "Clone Vinn-46/Informatics_Gathering"
 ### Clone a repository
 Klik "GitHub", _ubah path nya jika mau_
 Klik "Clone"
