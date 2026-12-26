@@ -1,0 +1,87 @@
+@extends('layouts.app')
+
+@section('title', 'Peserta')
+
+@section('content')
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        @include('partials.flash')
+
+        <h1 class="mb-6 text-3xl font-bold text-slate-900">Peserta</h1>
+
+        @include('partials.panitia-nav', ['active' => 'peserta'])
+
+        {{-- Cari dan filter --}}
+        <form method="GET" action="{{ route('panitia.peserta.index') }}" class="card mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="lg:col-span-2">
+                <label for="q" class="label">Cari</label>
+                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Nama, NRP, username, atau program studi" class="input">
+            </div>
+
+            <div>
+                <label for="status_data" class="label">Status data</label>
+                <select id="status_data" name="status_data" class="input">
+                    <option value="">Semua</option>
+                    @foreach (\App\Models\Peserta::DATA_STATUSES as $key => $label)
+                        <option value="{{ $key }}" @selected($dataStatus === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label for="status_payment" class="label">Status pembayaran</label>
+                <select id="status_payment" name="status_payment" class="input">
+                    <option value="">Semua</option>
+                    @foreach (\App\Models\Peserta::PAYMENT_STATUSES as $key => $label)
+                        <option value="{{ $key }}" @selected($paymentStatus === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="flex gap-3 sm:col-span-2 lg:col-span-4">
+                <button type="submit" class="btn-primary">Terapkan</button>
+                <a href="{{ route('panitia.peserta.index') }}" class="btn-secondary">Reset</a>
+            </div>
+        </form>
+
+        {{-- Tabel --}}
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <table class="w-full min-w-[44rem] text-left text-sm">
+                <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">Nama</th>
+                        <th class="px-4 py-3 font-semibold">NRP</th>
+                        <th class="px-4 py-3 font-semibold">Program studi</th>
+                        <th class="px-4 py-3 font-semibold">Data</th>
+                        <th class="px-4 py-3 font-semibold">Pembayaran</th>
+                        <th class="px-4 py-3 font-semibold"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($peserta as $p)
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium text-slate-900">
+                                {{ $p->user->name }}
+                                <span class="block text-xs font-normal text-slate-500">{{ $p->user->username }}</span>
+                            </td>
+                            <td class="px-4 py-3">{{ $p->nrp }}</td>
+                            <td class="px-4 py-3">{{ $p->program_studi }}</td>
+                            <td class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_data, 'label' => $p->dataStatusLabel()])</td>
+                            <td class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_payment, 'label' => $p->paymentStatusLabel()])</td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{{ route('panitia.peserta.show', $p) }}" class="font-semibold text-indigo-600 hover:underline">Detail</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada peserta yang cocok.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-6">
+            {{ $peserta->links() }}
+        </div>
+    </div>
+@endsection

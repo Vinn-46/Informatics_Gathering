@@ -1,0 +1,115 @@
+@extends('layouts.app')
+
+@section('title', 'Pembayaran')
+
+@section('content')
+    @php
+        $payment = config('event.payment');
+        $qrisExists = file_exists(public_path($payment['gambar_qris']));
+        $fromRegistration = request()->boolean('registration');
+    @endphp
+
+    <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        @if ($fromRegistration)
+            @include('partials.stepper', ['step' => 2])
+        @endif
+
+        @include('partials.flash')
+
+        <h1 class="text-2xl font-bold text-slate-900">{{ $fromRegistration ? 'Langkah 2: ' : '' }}Pembayaran</h1>
+        <p class="mt-1 text-slate-600">
+            Biaya pendaftaran: <span class="font-semibold text-slate-900">{{ $payment['biaya'] }}</span>.
+            Bayar lewat QRIS atau transfer bank, lalu unggah bukti pembayarannya.
+        </p>
+
+        <div class="mt-6 grid gap-6 md:grid-cols-2">
+            {{-- QRIS --}}
+            <div class="card text-center">
+                <h2 class="font-semibold text-slate-900">Bayar dengan QRIS</h2>
+                @if ($qrisExists)
+                    <img src="{{ asset($payment['gambar_qris']) }}" alt="QRIS pembayaran" class="mx-auto mt-4 max-h-80 rounded-lg border border-slate-200">
+                @else
+                    <div class="mt-4 rounded-lg border-2 border-dashed border-slate-300 p-8 text-sm text-slate-500">
+                        Gambar QRIS belum dipasang.<br>
+                        Taruh file <code class="rounded bg-slate-100 px-1">{{ $payment['gambar_qris'] }}</code> di folder <code class="rounded bg-slate-100 px-1">public</code>.
+                    </div>
+                @endif
+            </div>
+
+            {{-- Transfer bank --}}
+            <div class="card">
+                <h2 class="font-semibold text-slate-900">Transfer bank</h2>
+                <dl class="mt-4 space-y-3 text-sm">
+                    <div>
+                        <dt class="text-slate-500">Bank</dt>
+                        <dd class="font-semibold text-slate-900">{{ $payment['nama_bank'] }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-slate-500">Nomor rekening</dt>
+                        <dd class="flex items-center gap-3">
+                            <span class="text-lg font-bold tracking-wide text-slate-900">{{ $payment['no_rekening'] }}</span>
+                            <button type="button" class="btn-secondary px-3 py-1 text-xs"
+                                onclick='navigator.clipboard.writeText(@json($payment['no_rekening'])); this.textContent = "Tersalin";'>
+                                Salin
+                            </button>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-slate-500">Atas nama</dt>
+                        <dd class="font-semibold text-slate-900">{{ $payment['atas_nama'] }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-slate-500">Jumlah</dt>
+                        <dd class="font-semibold text-slate-900">{{ $payment['biaya'] }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        {{-- Status + unggah bukti --}}
+        <div class="card mt-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-semibold text-slate-900">Bukti pembayaran</h2>
+                @include('partials.status-badge', ['status' => $peserta->status_payment, 'label' => $peserta->paymentStatusLabel()])
+            </div>
+
+            @if ($peserta->status_payment === 'ditolak' && $peserta->notes_payment)
+                <p class="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+                    <span class="font-semibold">Catatan panitia:</span> {{ $peserta->notes_payment }}
+                </p>
+            @endif
+
+            @if ($peserta->hasProof())
+                <p class="mt-3 text-sm text-slate-600">
+                    Bukti yang sudah diunggah:
+                    <a href="{{ route('payment.proof', $peserta) }}" target="_blank" class="font-semibold text-indigo-600 hover:underline">Lihat file</a>
+                </p>
+            @endif
+
+            @if ($peserta->status_payment === 'terverifikasi')
+                <p class="mt-4 text-sm font-medium text-emerald-700">Pembayaran Anda sudah terverifikasi. Terima kasih!</p>
+                <a href="{{ route('dashboard') }}" class="btn-primary mt-4">Ke dashboard</a>
+            @else
+                <form method="POST" action="{{ route('payment.store') }}" enctype="multipart/form-data" class="mt-4 space-y-4">
+                    @csrf
+                    <div>
+                        <label for="payment_proof" class="label">
+                            {{ $peserta->hasProof() ? 'Unggah ulang bukti pembayaran' : 'Unggah bukti pembayaran' }}
+                        </label>
+                        <input id="payment_proof" name="payment_proof" type="file" accept=".jpg,.jpeg,.png,.pdf" required
+                            class="input file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium">
+                        <p class="mt-1 text-xs text-slate-500">Format JPG, PNG, atau PDF. Maksimal 5 MB.</p>
+                        @error('payment_proof') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn-primary">Kirim bukti pembayaran</button>
+                        @if ($fromRegistration)
+                            <a href="{{ route('dashboard') }}" class="btn-secondary">Saya unggah nanti</a>
+                        @endif
+                    </div>
+                </form>
+            @endif
+        </div>
+    </div>
+@endsection

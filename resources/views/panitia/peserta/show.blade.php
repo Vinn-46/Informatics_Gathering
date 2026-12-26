@@ -1,0 +1,115 @@
+@extends('layouts.app')
+
+@section('title', 'Detail Peserta')
+
+@section('content')
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        @include('partials.flash')
+
+        <a href="{{ route('panitia.peserta.index') }}" class="text-sm font-semibold text-indigo-600 hover:underline">&larr; Kembali ke daftar peserta</a>
+        <h1 class="mt-2 mb-6 text-3xl font-bold text-slate-900">{{ $peserta->user->name }}</h1>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+
+            {{-- Kolom kiri: data peserta + verifikasi data --}}
+            <div class="space-y-6">
+                <section class="card">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="text-lg font-semibold text-slate-900">Data peserta</h2>
+                        @include('partials.status-badge', ['status' => $peserta->status_data, 'label' => $peserta->dataStatusLabel()])
+                    </div>
+
+                    <dl class="mt-4 space-y-3 text-sm">
+                        <div><dt class="text-slate-500">Nama lengkap</dt><dd class="font-medium text-slate-900">{{ $peserta->user->name }}</dd></div>
+                        <div><dt class="text-slate-500">NRP</dt><dd class="font-medium text-slate-900">{{ $peserta->nrp }}</dd></div>
+                        <div><dt class="text-slate-500">Program studi</dt><dd class="font-medium text-slate-900">{{ $peserta->program_studi }}</dd></div>
+                        <div><dt class="text-slate-500">No. telepon</dt><dd class="font-medium text-slate-900">{{ $peserta->no_telp }}</dd></div>
+                        <div><dt class="text-slate-500">Alergi</dt><dd class="font-medium text-slate-900">{{ $peserta->alergi ?: 'Tidak Ada' }}</dd></div>
+                        <div><dt class="text-slate-500">Pola makan</dt><dd class="font-medium text-slate-900">{{ $peserta->dietLabel() }}</dd></div>
+                        <div><dt class="text-slate-500">Username</dt><dd class="font-medium text-slate-900">{{ $peserta->user->username }}</dd></div>
+                        <div><dt class="text-slate-500">Mendaftar pada</dt><dd class="font-medium text-slate-900">{{ $peserta->created_at->translatedFormat('d F Y, H:i') }}</dd></div>
+                    </dl>
+                </section>
+
+                <section class="card">
+                    <h2 class="text-lg font-semibold text-slate-900">Verifikasi data</h2>
+                    @if ($peserta->notes_data)
+                        <p class="mt-2 text-sm text-slate-600">Catatan saat ini: {{ $peserta->notes_data }}</p>
+                    @endif
+
+                    <form method="POST" action="{{ route('panitia.peserta.verify-data', $peserta) }}" class="mt-4 space-y-4">
+                        @csrf
+                        @method('PATCH')
+
+                        <div>
+                            <label for="review_status_data" class="label">Status</label>
+                            <select id="review_status_data" name="status" class="input">
+                                @foreach (\App\Models\Peserta::DATA_STATUSES as $key => $label)
+                                    <option value="{{ $key }}" @selected($peserta->status_data === $key)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="review_data_notes" class="label">Catatan untuk peserta (wajib jika ditolak)</label>
+                            <textarea id="review_data_notes" name="notes" rows="3" maxlength="500" class="input">{{ old('notes', $peserta->notes_data) }}</textarea>
+                            @error('notes') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+
+                        <button type="submit" class="btn-primary">Simpan status data</button>
+                    </form>
+                </section>
+            </div>
+
+            {{-- Kolom kanan: pembayaran --}}
+            <section class="card self-start">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold text-slate-900">Pembayaran</h2>
+                    @include('partials.status-badge', ['status' => $peserta->status_payment, 'label' => $peserta->paymentStatusLabel()])
+                </div>
+
+                @if ($peserta->hasProof())
+                    <p class="mt-3 text-sm text-slate-600">
+                        Diunggah {{ $peserta->proof_uploaded_at?->translatedFormat('d F Y, H:i') }} &middot;
+                        <a href="{{ route('payment.proof', $peserta) }}" target="_blank" class="font-semibold text-indigo-600 hover:underline">Buka di tab baru</a>
+                    </p>
+
+                    <div class="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                        @if ($peserta->proofIsPdf())
+                            <iframe src="{{ route('payment.proof', $peserta) }}" class="h-96 w-full" title="Bukti pembayaran"></iframe>
+                        @else
+                            <img src="{{ route('payment.proof', $peserta) }}" alt="Bukti pembayaran" class="mx-auto max-h-96 w-auto">
+                        @endif
+                    </div>
+
+                    @if ($peserta->notes_payment)
+                        <p class="mt-3 text-sm text-slate-600">Catatan saat ini: {{ $peserta->notes_payment }}</p>
+                    @endif
+
+                    <form method="POST" action="{{ route('panitia.peserta.verify-payment', $peserta) }}" class="mt-4 space-y-4">
+                        @csrf
+                        @method('PATCH')
+
+                        <div>
+                            <label for="review_payment_status" class="label">Status</label>
+                            <select id="review_payment_status" name="status" class="input">
+                                @foreach (['menunggu' => 'Menunggu verifikasi', 'terverifikasi' => 'Lunas (terverifikasi)', 'ditolak' => 'Ditolak'] as $key => $label)
+                                    <option value="{{ $key }}" @selected($peserta->status_payment === $key)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="review_payment_notes" class="label">Catatan untuk peserta (wajib jika ditolak)</label>
+                            <textarea id="review_payment_notes" name="notes" rows="3" maxlength="500" class="input">{{ old('notes', $peserta->notes_payment) }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Simpan status pembayaran</button>
+                    </form>
+                @else
+                    <p class="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">Peserta belum mengunggah bukti pembayaran.</p>
+                @endif
+            </section>
+        </div>
+    </div>
+@endsection
