@@ -39,8 +39,7 @@ Tambah Terminal baru, command :
 ```powershell
 php artisan serve
 ```
-Link: "http://127.0.0.1:8000"
-jika mau jalan local dengan Wi-Fi (dapat diakses dengan perangkat lain) :
+Jika mau jalan local dengan Wi-Fi (dapat diakses dengan perangkat lain) :
 ```powershell
 php artisan serve --host=0.0.0.0 --port=8000
 ```
