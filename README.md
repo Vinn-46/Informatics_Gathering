@@ -1,16 +1,17 @@
-Aplikasi yang dibutuhkan : 
+### Aplikasi yang dibutuhkan : 
 * VS Code
 * XAMPP 8.3+
 * Composer
 * Node.js
 * PHP 8.3+
 
-> Buka XAMPP, Start MySQL & Apache
-Klik "Admin" dan dalam terminal terbuka, command :
+### Buka XAMPP
+- Klik Start MySQL & Apache
+- Klik "Admin" dan akan ada Terminal terbuka, command :
 ```powershell
 C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE registrasi_acara CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
-Minimize XAMPP
+- Minimize XAMPP & Tutup Terminal nya
 
 ### Buka GitHub Desktop
 - Klik "Vinn-46/Informatics_Gathering"
