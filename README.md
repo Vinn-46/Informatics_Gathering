@@ -15,7 +15,7 @@ Minimize XAMPP
 Klik "Vinn-46/Informatics_Gathering"
 Klik "Clone Vinn-46/Informatics_Gathering"
 > Clone a repository
-Klik "GitHub", _ubah path nya jika mau_
+### Klik "GitHub", _ubah path nya jika mau_
 Klik "Clone"
 
 > Current repository: Informatics_Gathering
