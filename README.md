@@ -11,14 +11,14 @@ Klik "Admin" dan dalam terminal terbuka, command :
 C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE registrasi_acara CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 Minimize XAMPP
-> Buka GitHub Desktop
+### Buka GitHub Desktop
 Klik "Vinn-46/Informatics_Gathering"
 Klik "Clone Vinn-46/Informatics_Gathering"
-> Clone a repository
-### Klik "GitHub", _ubah path nya jika mau_
+### Clone a repository
+Klik "GitHub", _ubah path nya jika mau_
 Klik "Clone"
 
-> Current repository: Informatics_Gathering
+### Current repository: Informatics_Gathering
 Ubah "Current branch" dari "main" ke "origin/back-end/chris"
 Klik "Open in Visual Studio Code"
 
