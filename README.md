@@ -29,7 +29,8 @@ npm install
 Copy-Item .env.example .env
 php artisan key:generate
 php artisan config:clear
-php artisan migrate db:seed
+php artisan migrate
+php artisan db:seed
 npm run build
 ```
 
