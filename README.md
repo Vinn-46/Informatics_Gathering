@@ -9,7 +9,7 @@
 - Klik Start MySQL & Apache
 - Klik "Admin" dan akan ada Terminal terbuka, command :
 ```powershell
-C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE registrasi_acara CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE informatics_gathering CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 - Minimize XAMPP & Tutup Terminal nya
 
