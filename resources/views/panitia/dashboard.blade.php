@@ -11,13 +11,13 @@
                 <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Panel panitia</p>
                 <h1 class="mt-1 text-3xl font-bold text-slate-900">Ringkasan & Rekap</h1>
             </div>
-            <a href="{{ route('panitia.export') }}" class="btn-primary">Unduh rekap (CSV)</a>
+            <a href="{{ route('panitia.export') }}" class="btn-primary w-full sm:w-auto"><i data-lucide="download" class="size-4 shrink-0"></i> Unduh rekap (CSV)</a>
         </div>
 
         @include('partials.panitia-nav', ['active' => 'dashboard'])
 
         {{-- Angka utama --}}
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 *:p-4 sm:gap-4 sm:*:p-6 lg:grid-cols-4">
             <div class="card">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total peserta</p>
                 <p class="mt-2 text-3xl font-bold text-slate-900">{{ $total }}</p>

@@ -37,15 +37,15 @@
                 </select>
             </div>
 
-            <div class="flex gap-3 sm:col-span-2 lg:col-span-4">
-                <button type="submit" class="btn-primary">Terapkan</button>
-                <a href="{{ route('panitia.peserta.index') }}" class="btn-secondary">Reset</a>
+            <div class="flex gap-3 *:flex-1 sm:col-span-2 sm:*:flex-none lg:col-span-4">
+                <button type="submit" class="btn-primary"><i data-lucide="search" class="size-4 shrink-0"></i> Terapkan</button>
+                <a href="{{ route('panitia.peserta.index') }}" class="btn-secondary"><i data-lucide="rotate-ccw" class="size-4 shrink-0"></i> Reset</a>
             </div>
         </form>
 
         {{-- Tabel --}}
         <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table class="w-full min-w-[44rem] text-left text-sm">
+            <table class="table-stack w-full text-left text-sm sm:min-w-176">
                 <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
                     <tr>
                         <th class="px-4 py-3 font-semibold">Nama</th>
@@ -63,12 +63,12 @@
                                 {{ $p->user->name }}
                                 <span class="block text-xs font-normal text-slate-500">{{ $p->user->username }}</span>
                             </td>
-                            <td class="px-4 py-3">{{ $p->nrp }}</td>
-                            <td class="px-4 py-3">{{ $p->program_studi }}</td>
-                            <td class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_data, 'label' => $p->dataStatusLabel()])</td>
-                            <td class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_payment, 'label' => $p->paymentStatusLabel()])</td>
+                            <td data-label="NRP" class="px-4 py-3">{{ $p->nrp }}</td>
+                            <td data-label="Program studi" class="px-4 py-3">{{ $p->program_studi }}</td>
+                            <td data-label="Data" class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_data, 'label' => $p->dataStatusLabel()])</td>
+                            <td data-label="Pembayaran" class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_payment, 'label' => $p->paymentStatusLabel()])</td>
                             <td class="px-4 py-3 text-right">
-                                <a href="{{ route('panitia.peserta.show', $p) }}" class="font-semibold text-indigo-600 hover:underline">Detail</a>
+                                <a href="{{ route('panitia.peserta.show', $p) }}" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline">Detail <i data-lucide="arrow-right" class="size-3.5"></i></a>
                             </td>
                         </tr>
                     @empty

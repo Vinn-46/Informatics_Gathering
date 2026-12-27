@@ -7,12 +7,15 @@ use App\Models\Peserta;
 use App\Support\IdMessages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class PesertaController extends Controller
 {
     public function index(Request $request)
     {
+        // is_string(): cegah error kalau ada yang membuka ?q[]=x di URL
         $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
         $dataStatus = is_string($request->query('status_data')) ? $request->query('status_data') : null;
         $paymentStatus = is_string($request->query('status_payment')) ? $request->query('status_payment') : null;
@@ -79,5 +82,31 @@ class PesertaController extends Controller
         $peserta->save();
 
         return back()->with('success', 'Status pembayaran peserta diperbarui.');
+    }
+
+    /** Buat password sementara untuk peserta yang lupa password. Hanya ditampilkan sekali. */
+    public function resetPassword(Peserta $peserta): RedirectResponse
+    {
+        // Selalu berisi huruf dan angka
+        $password = Str::password(8, numbers: false, symbols: false) . random_int(10, 99);
+
+        $peserta->user->update(['password' => $password]);
+
+        return back()->with('success', "Password baru untuk {$peserta->user->username}: {$password} (catat dan kirim ke peserta, tidak akan ditampilkan lagi).");
+    }
+
+    /** Hapus peserta beserta akun dan bukti pembayarannya. */
+    public function destroy(Peserta $peserta): RedirectResponse
+    {
+        $path = $peserta->payment_proof_path;
+        $name = $peserta->user->name;
+
+        $peserta->user->delete(); // data peserta ikut terhapus (cascadeOnDelete di migrasi)
+
+        if ($path) {
+            Storage::disk('local')->delete($path);
+        }
+
+        return redirect()->route('panitia.peserta.index')->with('success', "Peserta {$name} dihapus.");
     }
 }

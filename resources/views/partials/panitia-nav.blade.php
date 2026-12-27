@@ -1,15 +1,38 @@
 @php
     $tabs = [
-        'dashboard' => ['label' => 'Ringkasan', 'url' => route('panitia.dashboard')],
-        'peserta' => ['label' => 'Peserta', 'url' => route('panitia.peserta.index')],
-        'timeline' => ['label' => 'Timeline', 'url' => route('panitia.timeline.index')],
-        'guidebook' => ['label' => 'Guide Book', 'url' => route('panitia.guidebook.edit')],
+        'dashboard' => ['icon' => 'layout-dashboard', 'label' => 'Ringkasan', 'url' => route('panitia.dashboard')],
+        'peserta' => ['icon' => 'users', 'label' => 'Peserta', 'url' => route('panitia.peserta.index')],
+        'timeline' => ['icon' => 'calendar-days', 'label' => 'Timeline', 'url' => route('panitia.timeline.index')],
+        'guidebook' => ['icon' => 'book-open', 'label' => 'Guide Book', 'url' => route('panitia.guidebook.edit')],
     ];
+    $current = $tabs[$active] ?? $tabs['dashboard'];
 @endphp
-<div class="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+
+{{-- HP: satu tombol yang membuka daftar menu --}}
+<div class="relative mb-6 sm:hidden" data-dropdown>
+    <button type="button" class="tab tab-active w-full justify-between py-3" data-dropdown-button aria-expanded="false" aria-controls="panitia-menu">
+        <span class="inline-flex items-center gap-2">
+            <i data-lucide="{{ $current['icon'] }}" class="size-4"></i>
+            {{ $current['label'] }}
+        </span>
+        <i data-lucide="chevron-down" class="chevron size-4"></i>
+    </button>
+
+    <div id="panitia-menu" class="dropdown-panel inset-x-0 z-30 space-y-1" data-dropdown-panel>
+        @foreach ($tabs as $key => $tab)
+            <a href="{{ $tab['url'] }}" class="tab flex py-3 {{ $active === $key ? 'tab-active' : 'tab-idle' }}" @if ($active === $key) aria-current="page" @endif>
+                <i data-lucide="{{ $tab['icon'] }}" class="size-4"></i>
+                {{ $tab['label'] }}
+            </a>
+        @endforeach
+    </div>
+</div>
+
+{{-- Layar lebar: tab sejajar --}}
+<div class="mb-6 hidden flex-wrap gap-2 border-b border-slate-200 pb-3 sm:flex">
     @foreach ($tabs as $key => $tab)
-        <a href="{{ $tab['url'] }}"
-            class="rounded-lg px-4 py-2 text-sm font-semibold {{ ($active ?? '') === $key ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+        <a href="{{ $tab['url'] }}" class="tab {{ $active === $key ? 'tab-active' : 'tab-idle' }}" @if ($active === $key) aria-current="page" @endif>
+            <i data-lucide="{{ $tab['icon'] }}" class="size-4"></i>
             {{ $tab['label'] }}
         </a>
     @endforeach

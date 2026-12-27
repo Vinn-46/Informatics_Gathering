@@ -21,9 +21,11 @@ class DashboardController extends Controller
             'peserta' => $request->user()->peserta()->firstOrFail(),
             'timelines' => Timeline::orderBy('waktu_mulai')->get(),
             'guidebookReady' => Guidebook::exists(),
+            'guidebookLocked' => $this->guidebookLocked($request),
         ]);
     }
 
+    /** Peserta boleh memperbaiki datanya selama belum diverifikasi panitia. */
     public function editData(Request $request)
     {
         $peserta = $request->user()->peserta()->firstOrFail();
@@ -53,6 +55,8 @@ class DashboardController extends Controller
         DB::transaction(function () use ($user, $peserta, $data) {
             $user->update(['name' => $data['name']]);
             $peserta->update(Arr::only($data, ['nrp', 'program_studi', 'no_telp', 'alergi', 'pola_makan']));
+
+            // Setelah diperbaiki, data kembali antre untuk diverifikasi.
             $peserta->status_data = 'menunggu';
             $peserta->notes_data = null;
             $peserta->save();
@@ -61,13 +65,22 @@ class DashboardController extends Controller
         return redirect()->route('dashboard')->with('success', 'Data berhasil diperbarui dan menunggu verifikasi panitia.');
     }
 
-    public function guidebook()
+    public function guidebook(Request $request)
     {
+        abort_if($this->guidebookLocked($request), 403, 'Guide book bisa diunduh setelah pembayaran terverifikasi.');
+
         abort_unless(Guidebook::exists(), 404, 'Guide book belum tersedia.');
 
         return Guidebook::disk()->download(
             Guidebook::PATH,
             'Guide-Book-' . Str::slug(config('event.nama')) . '.pdf'
         );
+    }
+
+    /** Diatur lewat 'guidebook_hanya_lunas' di config/event.php. */
+    private function guidebookLocked(Request $request): bool
+    {
+        return config('event.guidebook_hanya_lunas', true)
+            && $request->user()->peserta()->value('status_payment') !== 'terverifikasi';
     }
 }

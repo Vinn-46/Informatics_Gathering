@@ -6,7 +6,7 @@
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         @include('partials.flash')
 
-        <a href="{{ route('panitia.peserta.index') }}" class="text-sm font-semibold text-indigo-600 hover:underline">&larr; Kembali ke daftar peserta</a>
+        <a href="{{ route('panitia.peserta.index') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"><i data-lucide="arrow-left" class="size-4 shrink-0"></i> Kembali ke daftar peserta</a>
         <h1 class="mt-2 mb-6 text-3xl font-bold text-slate-900">{{ $peserta->user->name }}</h1>
 
         <div class="grid gap-6 lg:grid-cols-2">
@@ -56,7 +56,7 @@
                             @error('notes') <p class="field-error">{{ $message }}</p> @enderror
                         </div>
 
-                        <button type="submit" class="btn-primary">Simpan status data</button>
+                        <button type="submit" class="btn-primary"><i data-lucide="save" class="size-4 shrink-0"></i> Simpan status data</button>
                     </form>
                 </section>
             </div>
@@ -71,7 +71,7 @@
                 @if ($peserta->hasProof())
                     <p class="mt-3 text-sm text-slate-600">
                         Diunggah {{ $peserta->proof_uploaded_at?->translatedFormat('d F Y, H:i') }} &middot;
-                        <a href="{{ route('payment.proof', $peserta) }}" target="_blank" class="font-semibold text-indigo-600 hover:underline">Buka di tab baru</a>
+                        <a href="{{ route('payment.proof', $peserta) }}" target="_blank" class="font-semibold text-indigo-600 hover:underline"><i data-lucide="external-link" class="mr-1 inline size-3.5"></i> Buka di tab baru</a>
                     </p>
 
                     <div class="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
@@ -104,12 +104,33 @@
                             <textarea id="review_payment_notes" name="notes" rows="3" maxlength="500" class="input">{{ old('notes', $peserta->notes_payment) }}</textarea>
                         </div>
 
-                        <button type="submit" class="btn-primary">Simpan status pembayaran</button>
+                        <button type="submit" class="btn-primary"><i data-lucide="save" class="size-4 shrink-0"></i> Simpan status pembayaran</button>
                     </form>
                 @else
                     <p class="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">Peserta belum mengunggah bukti pembayaran.</p>
                 @endif
             </section>
         </div>
+
+        <section class="card mt-6">
+            <h2 class="text-lg font-semibold text-slate-900">Kelola akun</h2>
+            <p class="mt-1 text-sm text-slate-500">Reset password jika peserta lupa. Hapus hanya untuk data ganda atau tidak valid.</p>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+                <form method="POST" action="{{ route('panitia.peserta.reset-password', $peserta) }}"
+                    onsubmit="return confirm('Buat password baru untuk peserta ini? Password lama tidak berlaku lagi.');">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn-secondary"><i data-lucide="key-round" class="size-4 shrink-0"></i> Reset password</button>
+                </form>
+
+                <form method="POST" action="{{ route('panitia.peserta.destroy', $peserta) }}"
+                    onsubmit="return confirm('Hapus peserta ini beserta akun dan bukti pembayarannya? Tidak bisa dibatalkan.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-danger"><i data-lucide="trash-2" class="size-4 shrink-0"></i> Hapus peserta</button>
+                </form>
+            </div>
+        </section>
     </div>
 @endsection

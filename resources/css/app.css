@@ -20,7 +20,7 @@
     }
 
     .input {
-        @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600;
+        @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder-slate-400 sm:text-sm focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600;
     }
 
     .field-error {
@@ -38,4 +38,70 @@
     .btn-danger {
         @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700;
     }
+
+    /* Tanda bintang untuk kolom wajib diisi */
+    .label-required::after {
+        content: ' *';
+        color: #dc2626;
+    }
+
+    /* Menu tarik-turun (Akun, menu HP, menu panitia) */
+    .dropdown-panel {
+        @apply invisible absolute top-full z-50 mt-2 max-h-[75vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 text-sm font-medium shadow-lg;
+        opacity: 0;
+        transform: translateY(-0.5rem) scale(0.98);
+        transform-origin: top;
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+
+    [data-dropdown].is-open [data-dropdown-panel] {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+    }
+
+    .menu-item {
+        @apply flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-slate-700 transition-colors hover:bg-slate-100;
+    }
+
+    .menu-item.text-red-600 { @apply text-red-600 hover:bg-red-50; }
+
+    summary::-webkit-details-marker { display: none; }
+
+    /* Ikon yang berputar saat terbuka */
+    .chevron, .faq-icon { transition: transform 0.3s ease; }
+    [data-dropdown-button][aria-expanded="true"] > .chevron,
+    [data-accordion].is-open > summary .chevron { transform: rotate(180deg); }
+    [data-accordion].is-open > summary .faq-icon { transform: rotate(45deg); }
+
+    .icon-open,
+    [data-dropdown-button][aria-expanded="true"] .icon-closed { display: none; }
+    [data-dropdown-button][aria-expanded="true"] .icon-open { display: block; }
+
+    /* Tab panel panitia */
+    .tab { @apply cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors; display: inline-flex; }
+    .tab.flex { display: flex; }
+    .tab-active { @apply bg-indigo-600 text-white; }
+    .tab-idle { @apply text-slate-600 hover:bg-slate-100; }
+
+    /* Di HP, tiap baris tabel menjadi satu kartu */
+    @media (max-width: 639px) {
+        .table-stack thead { display: none; }
+        .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; }
+        .table-stack tr { padding-block: 0.5rem; }
+        .table-stack td { padding: 0.375rem 1rem; text-align: left; white-space: normal; }
+        .table-stack td[data-label] { display: flex; justify-content: space-between; gap: 1rem; }
+        .table-stack td[data-label]::before { content: attr(data-label); color: #64748b; font-weight: 400; }
+        .table-stack td[data-label] > * { text-align: right; }
+    }
+}
+
+/* Perpindahan antar halaman yang halus (browser yang belum mendukung akan mengabaikannya) */
+@view-transition { navigation: auto; }
+
+/* Hormati pengaturan "kurangi gerakan" di perangkat pengguna */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    html { scroll-behavior: auto !important; }
+    @view-transition { navigation: none; }
 }

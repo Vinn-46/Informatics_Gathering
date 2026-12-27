@@ -48,9 +48,8 @@
                         <dt class="text-slate-500">Nomor rekening</dt>
                         <dd class="flex items-center gap-3">
                             <span class="text-lg font-bold tracking-wide text-slate-900">{{ $payment['no_rekening'] }}</span>
-                            <button type="button" class="btn-secondary px-3 py-1 text-xs"
-                                onclick='navigator.clipboard.writeText(@json($payment['no_rekening'])); this.textContent = "Tersalin";'>
-                                Salin
+                            <button type="button" class="btn-secondary px-3 py-1 text-xs" data-copy="{{ $payment['no_rekening'] }}">
+                                <i data-lucide="copy" class="size-3.5"></i> Salin
                             </button>
                         </dd>
                     </div>
@@ -82,30 +81,31 @@
             @if ($peserta->hasProof())
                 <p class="mt-3 text-sm text-slate-600">
                     Bukti yang sudah diunggah:
-                    <a href="{{ route('payment.proof', $peserta) }}" target="_blank" class="font-semibold text-indigo-600 hover:underline">Lihat file</a>
+                    <a href="{{ route('payment.proof', $peserta) }}" target="_blank" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline"><i data-lucide="external-link" class="size-3.5"></i> Lihat file</a>
                 </p>
             @endif
 
             @if ($peserta->status_payment === 'terverifikasi')
                 <p class="mt-4 text-sm font-medium text-emerald-700">Pembayaran Anda sudah terverifikasi. Terima kasih!</p>
-                <a href="{{ route('dashboard') }}" class="btn-primary mt-4">Ke dashboard</a>
+                <a href="{{ route('dashboard') }}" class="btn-primary mt-4"><i data-lucide="layout-dashboard" class="size-4 shrink-0"></i> Ke dashboard</a>
             @else
                 <form method="POST" action="{{ route('payment.store') }}" enctype="multipart/form-data" class="mt-4 space-y-4">
                     @csrf
                     <div>
-                        <label for="payment_proof" class="label">
+                        <label for="payment_proof" class="label label-required">
                             {{ $peserta->hasProof() ? 'Unggah ulang bukti pembayaran' : 'Unggah bukti pembayaran' }}
                         </label>
-                        <input id="payment_proof" name="payment_proof" type="file" accept=".jpg,.jpeg,.png,.pdf" required
+                        <input id="payment_proof" name="payment_proof" type="file" accept=".jpg,.jpeg,.png,.pdf" required data-max-mb="5" data-preview="#proof-preview"
                             class="input file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium">
                         <p class="mt-1 text-xs text-slate-500">Format JPG, PNG, atau PDF. Maksimal 5 MB.</p>
+                        <div id="proof-preview" class="mt-3 text-sm text-slate-600"></div>
                         @error('payment_proof') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                        <button type="submit" class="btn-primary">Kirim bukti pembayaran</button>
+                        <button type="submit" class="btn-primary"><i data-lucide="send" class="size-4 shrink-0"></i> Kirim bukti pembayaran</button>
                         @if ($fromRegistration)
-                            <a href="{{ route('dashboard') }}" class="btn-secondary">Saya unggah nanti</a>
+                            <a href="{{ route('dashboard') }}" class="btn-secondary"><i data-lucide="clock" class="size-4 shrink-0"></i> Saya unggah nanti</a>
                         @endif
                     </div>
                 </form>

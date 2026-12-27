@@ -29,6 +29,8 @@ final class IdMessages
             'file' => ':attribute harus berupa file.',
             'mimes' => ':attribute harus berupa file bertipe: :values.',
             'uploaded' => 'Unggah :attribute gagal. Periksa ukuran file atau batas unggah server (php.ini).',
+            'current_password' => ':attribute salah.',
+            'different' => ':attribute harus berbeda dari password lama.',
             'password.regex' => 'Password harus mengandung huruf dan angka.',
             'no_telp.regex' => 'No. telepon hanya angka (boleh diawali +), 8-15 digit, tanpa spasi atau strip.',
         ];
@@ -45,7 +47,8 @@ final class IdMessages
             'pola_makan' => 'Pola makan',
             'username' => 'Username',
             'password' => 'Password',
-            'bukti_pembayaran' => 'Bukti pembayaran',
+            'current_password' => 'Password lama',
+            'payment_proof' => 'Bukti pembayaran',
             'judul' => 'Judul',
             'deskripsi' => 'Deskripsi',
             'lokasi' => 'Lokasi',
@@ -53,7 +56,7 @@ final class IdMessages
             'waktu_selesai' => 'Waktu selesai',
             'guidebook' => 'File guide book',
             'status' => 'Status',
-            'catatan' => 'Catatan',
+            'notes' => 'Catatan',
         ];
     }
 }

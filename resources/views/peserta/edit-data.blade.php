@@ -10,9 +10,9 @@
             <h1 class="text-2xl font-bold text-slate-900">Ubah Data Peserta</h1>
             <p class="mt-1 text-sm text-slate-500">Setelah disimpan, data akan diverifikasi ulang oleh panitia.</p>
 
-            @if ($peserta->status_data === 'ditolak' && $peserta->catatan_data)
+            @if ($peserta->status_data === 'ditolak' && $peserta->notes_data)
                 <p class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
-                    <span class="font-semibold">Catatan panitia:</span> {{ $peserta->catatan_data }}
+                    <span class="font-semibold">Catatan panitia:</span> {{ $peserta->notes_data }}
                 </p>
             @endif
 
@@ -23,8 +23,8 @@
                 @include('partials.peserta-fields')
 
                 <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn-primary">Simpan perubahan</button>
-                    <a href="{{ route('dashboard') }}" class="btn-secondary">Batal</a>
+                    <button type="submit" class="btn-primary"><i data-lucide="save" class="size-4 shrink-0"></i> Simpan perubahan</button>
+                    <a href="{{ route('dashboard') }}" class="btn-secondary"><i data-lucide="x" class="size-4 shrink-0"></i> Batal</a>
                 </div>
             </form>
         </div>

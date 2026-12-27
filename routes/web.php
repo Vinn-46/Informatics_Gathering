@@ -5,6 +5,7 @@ use App\Http\Controllers\Panitia;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Peserta;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,12 @@ Route::get('/daftar', [RegistrationController::class, 'create'])->name('registra
 Route::post('/daftar', [RegistrationController::class, 'store'])->middleware('throttle:10,1')->name('registration.store');
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// ---- Akun (peserta dan panitia) -------------------------------------------
+Route::middleware('auth')->group(function () {
+    Route::get('/akun/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/akun/password', [PasswordController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
+});
 
 // ---- Peserta ----------------------------------------------------------------
 Route::middleware(['auth', 'role:peserta'])->group(function () {
@@ -47,6 +54,8 @@ Route::middleware(['auth', 'role:panitia'])
         Route::get('/peserta/{peserta}', [Panitia\PesertaController::class, 'show'])->name('peserta.show');
         Route::patch('/peserta/{peserta}/data', [Panitia\PesertaController::class, 'verifyData'])->name('peserta.verify-data');
         Route::patch('/peserta/{peserta}/pembayaran', [Panitia\PesertaController::class, 'verifyPayment'])->name('peserta.verify-payment');
+        Route::patch('/peserta/{peserta}/password', [Panitia\PesertaController::class, 'resetPassword'])->name('peserta.reset-password');
+        Route::delete('/peserta/{peserta}', [Panitia\PesertaController::class, 'destroy'])->name('peserta.destroy');
 
         Route::resource('timeline', Panitia\TimelineController::class)->except(['show']);
 

@@ -15,7 +15,7 @@
             {{-- Daftar jadwal --}}
             <section class="lg:col-span-3">
                 <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <table class="w-full min-w-[32rem] text-left text-sm">
+                    <table class="table-stack w-full text-left text-sm sm:min-w-lg">
                         <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
                             <tr>
                                 <th class="px-4 py-3 font-semibold">Waktu</th>
@@ -26,23 +26,27 @@
                         <tbody class="divide-y divide-slate-100">
                             @forelse ($timelines as $item)
                                 <tr class="align-top hover:bg-slate-50">
-                                    <td class="whitespace-nowrap px-4 py-3">
+                                    <td data-label="Waktu" class="whitespace-nowrap px-4 py-3">
+                                        <div>
                                         <span class="font-medium text-slate-900">{{ $item->waktu_mulai->translatedFormat('d M Y') }}</span>
                                         <span class="block text-xs text-slate-500">{{ $item->timeRange() }}</span>
+                                        </div>
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td data-label="Kegiatan" class="px-4 py-3">
+                                        <div>
                                         <span class="font-medium text-slate-900">{{ $item->judul }}</span>
                                         @if ($item->lokasi)
                                             <span class="block text-xs text-slate-500">{{ $item->lokasi }}</span>
                                         @endif
+                                        </div>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-right">
-                                        <a href="{{ route('panitia.timeline.edit', $item) }}" class="font-semibold text-indigo-600 hover:underline">Ubah</a>
+                                        <a href="{{ route('panitia.timeline.edit', $item) }}" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline"><i data-lucide="pencil" class="size-3.5"></i> Ubah</a>
                                         <form method="POST" action="{{ route('panitia.timeline.destroy', $item) }}" class="ml-3 inline"
                                             onsubmit="return confirm('Hapus jadwal ini?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="cursor-pointer font-semibold text-red-600 hover:underline">Hapus</button>
+                                            <button type="submit" class="inline-flex cursor-pointer items-center gap-1 font-semibold text-red-600 hover:underline"><i data-lucide="trash-2" class="size-3.5"></i> Hapus</button>
                                         </form>
                                     </td>
                                 </tr>

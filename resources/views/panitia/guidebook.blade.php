@@ -20,12 +20,12 @@
                     Peserta dapat mengunduhnya dari dashboard mereka.
                 </p>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <a href="{{ route('panitia.guidebook.download') }}" class="btn-secondary">Unduh / cek file</a>
+                    <a href="{{ route('panitia.guidebook.download') }}" class="btn-secondary"><i data-lucide="download" class="size-4 shrink-0"></i> Unduh / cek file</a>
                     <form method="POST" action="{{ route('panitia.guidebook.destroy') }}"
                         onsubmit="return confirm('Hapus guide book? Peserta tidak akan bisa mengunduhnya lagi.');">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-danger">Hapus guide book</button>
+                        <button type="submit" class="btn-danger"><i data-lucide="trash-2" class="size-4 shrink-0"></i> Hapus guide book</button>
                     </form>
                 </div>
             @else
@@ -40,14 +40,14 @@
                 @csrf
 
                 <div>
-                    <label for="guidebook" class="label">File PDF</label>
-                    <input id="guidebook" name="guidebook" type="file" accept="application/pdf,.pdf" required
+                    <label for="guidebook" class="label label-required">File PDF</label>
+                    <input id="guidebook" name="guidebook" type="file" accept="application/pdf,.pdf" required data-max-mb="20"
                         class="input file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium">
                     <p class="mt-1 text-xs text-slate-500">Hanya PDF, maksimal 20 MB. File lama akan diganti.</p>
                     @error('guidebook') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
 
-                <button type="submit" class="btn-primary">{{ $exists ? 'Ganti file' : 'Unggah' }}</button>
+                <button type="submit" class="btn-primary"><i data-lucide="upload" class="size-4 shrink-0"></i> {{ $exists ? 'Ganti file' : 'Unggah' }}</button>
             </form>
         </section>
     </div>

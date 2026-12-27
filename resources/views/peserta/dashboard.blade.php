@@ -16,7 +16,7 @@
         <div class="grid gap-6 md:grid-cols-3">
 
             <div class="card">
-                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Verifikasi data</h2>
+                <h2 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500"><i data-lucide="user-check" class="size-4 shrink-0"></i> Verifikasi data</h2>
                 <div class="mt-3">
                     @include('partials.status-badge', ['status' => $peserta->status_data, 'label' => $peserta->dataStatusLabel()])
                 </div>
@@ -29,13 +29,13 @@
 
                 @if ($peserta->status_data !== 'terverifikasi')
                     <a href="{{ route('peserta.data.edit') }}" class="mt-4 inline-block text-sm font-semibold text-indigo-600 hover:underline">
-                        {{ $peserta->status_data === 'ditolak' ? 'Perbaiki data' : 'Ubah data' }} &rarr;
+                        {{ $peserta->status_data === 'ditolak' ? 'Perbaiki data' : 'Ubah data' }} <i data-lucide="arrow-right" class="inline size-4"></i>
                     </a>
                 @endif
             </div>
 
             <div class="card">
-                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Status pembayaran</h2>
+                <h2 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500"><i data-lucide="wallet" class="size-4 shrink-0"></i> Status pembayaran</h2>
                 <div class="mt-3">
                     @include('partials.status-badge', ['status' => $peserta->status_payment, 'label' => $peserta->paymentStatusLabel()])
                 </div>
@@ -52,21 +52,24 @@
 
                 @if ($peserta->status_payment !== 'terverifikasi')
                     <a href="{{ route('payment.show') }}" class="btn-primary mt-4">
+                        <i data-lucide="upload" class="size-4 shrink-0"></i>
                         {{ $peserta->hasProof() ? 'Unggah ulang bukti' : 'Bayar dan unggah bukti' }}
                     </a>
                 @endif
 
                 @if ($peserta->hasProof())
                     <a href="{{ route('payment.proof', $peserta) }}" target="_blank"
-                        class="mt-3 block text-sm font-semibold text-indigo-600 hover:underline">Lihat bukti yang diunggah</a>
+                        class="mt-3 block text-sm font-semibold text-indigo-600 hover:underline"><i data-lucide="external-link" class="mr-1 inline size-3.5"></i> Lihat bukti yang diunggah</a>
                 @endif
             </div>
 
             <div class="card">
-                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Guide book</h2>
-                @if ($guidebookReady)
+                <h2 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500"><i data-lucide="book-open" class="size-4 shrink-0"></i> Guide book</h2>
+                @if ($guidebookLocked)
+                    <p class="mt-3 text-sm text-slate-600"><i data-lucide="lock" class="mr-1 inline size-4"></i> Guide book bisa diunduh setelah pembayaran Anda terverifikasi.</p>
+                @elseif ($guidebookReady)
                     <p class="mt-3 text-sm text-slate-600">Guide book acara sudah tersedia. Unduh dan baca sebelum acara dimulai.</p>
-                    <a href="{{ route('guidebook.download') }}" class="btn-primary mt-4">Unduh Guide Book (PDF)</a>
+                    <a href="{{ route('guidebook.download') }}" class="btn-primary mt-4"><i data-lucide="download" class="size-4 shrink-0"></i> Unduh Guide Book (PDF)</a>
                 @else
                     <p class="mt-3 text-sm text-slate-600">Guide book belum tersedia. Cek lagi nanti.</p>
                 @endif
