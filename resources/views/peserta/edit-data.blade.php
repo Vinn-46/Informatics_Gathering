@@ -16,13 +16,13 @@
                 </p>
             @endif
 
-            <form method="POST" action="{{ route('peserta.data.update') }}" class="mt-6 space-y-6">
+            <form method="POST" action="{{ route('peserta.data.update') }}" class="mt-6 space-y-4">
                 @csrf
                 @method('PUT')
 
                 @include('partials.peserta-fields')
 
-                <div class="flex flex-wrap gap-3">
+                <div class="btn-stack flex flex-wrap gap-3">
                     <button type="submit" class="btn-primary"><i data-lucide="save" class="size-4 shrink-0"></i> Simpan perubahan</button>
                     <a href="{{ route('dashboard') }}" class="btn-secondary"><i data-lucide="x" class="size-4 shrink-0"></i> Batal</a>
                 </div>

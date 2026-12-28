@@ -7,25 +7,14 @@ use App\Support\Guidebook;
 use App\Support\IdMessages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class GuidebookController extends Controller
 {
-    public function edit()
-    {
-        $exists = Guidebook::exists();
-
-        return view('panitia.guidebook', [
-            'exists' => $exists,
-            'sizeMb' => $exists ? round(Guidebook::disk()->size(Guidebook::PATH) / 1024 / 1024, 2) : null,
-            'updatedAt' => $exists ? Carbon::createFromTimestamp(Guidebook::disk()->lastModified(Guidebook::PATH)) : null,
-        ]);
-    }
-
+    /** Unggah guide book baru. File lama otomatis diganti. */
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'guidebook' => ['required', 'file', 'mimes:pdf', 'max:20480'], // 10 MB
+            'guidebook' => ['required', 'file', 'mimes:pdf', 'max:20480'], // 20 MB
         ], IdMessages::messages(), IdMessages::attributes());
 
         $request->file('guidebook')->storeAs(

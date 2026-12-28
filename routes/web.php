@@ -57,9 +57,11 @@ Route::middleware(['auth', 'role:panitia'])
         Route::patch('/peserta/{peserta}/password', [Panitia\PesertaController::class, 'resetPassword'])->name('peserta.reset-password');
         Route::delete('/peserta/{peserta}', [Panitia\PesertaController::class, 'destroy'])->name('peserta.destroy');
 
-        Route::resource('timeline', Panitia\TimelineController::class)->except(['show']);
+        // Satu halaman untuk timeline dan guide book
+        Route::get('/pengaturan-acara', [Panitia\EventSettingsController::class, 'index'])->name('event-settings');
 
-        Route::get('/guide-book', [Panitia\GuidebookController::class, 'edit'])->name('guidebook.edit');
+        Route::resource('timeline', Panitia\TimelineController::class)->only(['store', 'edit', 'update', 'destroy']);
+
         Route::post('/guide-book', [Panitia\GuidebookController::class, 'update'])->name('guidebook.update');
         Route::get('/guide-book/unduh', [Panitia\GuidebookController::class, 'download'])->name('guidebook.download');
         Route::delete('/guide-book', [Panitia\GuidebookController::class, 'destroy'])->name('guidebook.destroy');

@@ -13,7 +13,7 @@
         </div>
 
         {{-- Tiga kartu status --}}
-        <div class="grid gap-6 md:grid-cols-3">
+        <div class="grid gap-4 md:grid-cols-3">
 
             <div class="card">
                 <h2 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500"><i data-lucide="user-check" class="size-4 shrink-0"></i> Verifikasi data</h2>
@@ -66,7 +66,10 @@
             <div class="card">
                 <h2 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500"><i data-lucide="book-open" class="size-4 shrink-0"></i> Guide book</h2>
                 @if ($guidebookLocked)
-                    <p class="mt-3 text-sm text-slate-600"><i data-lucide="lock" class="mr-1 inline size-4"></i> Guide book bisa diunduh setelah pembayaran Anda terverifikasi.</p>
+                    <p class="with-icon mt-3 text-sm text-slate-600">
+                        <i data-lucide="lock"></i>
+                        <span>Guide book bisa diunduh setelah pembayaran Anda terverifikasi.</span>
+                    </p>
                 @elseif ($guidebookReady)
                     <p class="mt-3 text-sm text-slate-600">Guide book acara sudah tersedia. Unduh dan baca sebelum acara dimulai.</p>
                     <a href="{{ route('guidebook.download') }}" class="btn-primary mt-4"><i data-lucide="download" class="size-4 shrink-0"></i> Unduh Guide Book (PDF)</a>
@@ -77,10 +80,10 @@
         </div>
 
         {{-- Timeline dan data diri --}}
-        <div class="mt-8 grid gap-6 lg:grid-cols-3">
-            <section class="card lg:col-span-2">
+        <div class="mt-4 grid gap-4 lg:grid-cols-3">
+            <section class="card min-w-0 lg:col-span-2">
                 <h2 class="text-xl font-bold text-slate-900">Timeline Acara</h2>
-                <div class="mt-5">
+                <div class="mt-4">
                     @include('partials.timeline', ['timelines' => $timelines])
                 </div>
             </section>

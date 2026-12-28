@@ -6,6 +6,7 @@
         'ditolak' => 'bg-red-100 text-red-800',
     ];
 @endphp
-<span class="inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold {{ $styles[$status] ?? $styles['belum_bayar'] }}">
+<span
+    class="inline-flex items-center rounded-full px-3 pt-1 pb-1.5 text-xs font-semibold {{ $styles[$status] ?? $styles['belum_bayar'] }}">
     {{ $label }}
 </span>

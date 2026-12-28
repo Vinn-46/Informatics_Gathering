@@ -26,11 +26,19 @@ class DashboardController extends Controller
 
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); 
+            fwrite($out, "\xEF\xBB\xBF");
 
             fputcsv($out, [
-                'Nama Lengkap', 'NRP', 'Program Studi', 'No. Telepon', 'Alergi', 'Pola Makan',
-                'Username', 'Status Data', 'Status Pembayaran', 'Tanggal Daftar',
+                'Nama Lengkap',
+                'NRP',
+                'Program Studi',
+                'No. Telepon',
+                'Alergi',
+                'Pola Makan',
+                'Username',
+                'Status Data',
+                'Status Pembayaran',
+                'Tanggal Daftar',
             ], ';');
 
             Peserta::with('user')->orderBy('id')->chunk(200, function ($chunk) use ($out) {

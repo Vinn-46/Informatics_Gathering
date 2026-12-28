@@ -10,13 +10,6 @@ use Illuminate\Http\Request;
 
 class TimelineController extends Controller
 {
-    public function index()
-    {
-        return view('panitia.timeline.index', [
-            'timelines' => Timeline::orderBy('waktu_mulai')->get(),
-        ]);
-    }
-
     public function store(Request $request): RedirectResponse
     {
         Timeline::create($this->validated($request));
@@ -33,7 +26,7 @@ class TimelineController extends Controller
     {
         $timeline->update($this->validated($request));
 
-        return redirect()->route('panitia.timeline.index')->with('success', 'Jadwal diperbarui.');
+        return redirect()->route('panitia.event-settings')->with('success', 'Jadwal diperbarui.');
     }
 
     public function destroy(Timeline $timeline): RedirectResponse

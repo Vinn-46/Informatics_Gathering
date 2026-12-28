@@ -22,7 +22,7 @@
             Bayar lewat QRIS atau transfer bank, lalu unggah bukti pembayarannya.
         </p>
 
-        <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
             {{-- QRIS --}}
             <div class="card text-center">
                 <h2 class="font-semibold text-slate-900">Bayar dengan QRIS</h2>
@@ -48,7 +48,7 @@
                         <dt class="text-slate-500">Nomor rekening</dt>
                         <dd class="flex items-center gap-3">
                             <span class="text-lg font-bold tracking-wide text-slate-900">{{ $payment['no_rekening'] }}</span>
-                            <button type="button" class="btn-secondary px-3 py-1 text-xs" data-copy="{{ $payment['no_rekening'] }}">
+                            <button type="button" class="btn-secondary btn-inline text-xs" data-copy="{{ $payment['no_rekening'] }}">
                                 <i data-lucide="copy" class="size-3.5"></i> Salin
                             </button>
                         </dd>
@@ -66,7 +66,7 @@
         </div>
 
         {{-- Status + unggah bukti --}}
-        <div class="card mt-6">
+        <div class="card mt-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="font-semibold text-slate-900">Bukti pembayaran</h2>
                 @include('partials.status-badge', ['status' => $peserta->status_payment, 'label' => $peserta->paymentStatusLabel()])
@@ -102,7 +102,7 @@
                         @error('payment_proof') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="flex flex-wrap gap-3">
+                    <div class="btn-stack flex flex-wrap gap-3">
                         <button type="submit" class="btn-primary"><i data-lucide="send" class="size-4 shrink-0"></i> Kirim bukti pembayaran</button>
                         @if ($fromRegistration)
                             <a href="{{ route('dashboard') }}" class="btn-secondary"><i data-lucide="clock" class="size-4 shrink-0"></i> Saya unggah nanti</a>

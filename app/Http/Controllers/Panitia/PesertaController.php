@@ -25,12 +25,12 @@ class PesertaController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('nrp', 'like', "%{$search}%")
                         ->orWhere('program_studi', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")
                             ->orWhere('username', 'like', "%{$search}%"));
                 });
             })
-            ->when($dataStatus !== null && array_key_exists($dataStatus, Peserta::DATA_STATUSES), fn ($q) => $q->where('status_data', $dataStatus))
-            ->when($paymentStatus !== null && array_key_exists($paymentStatus, Peserta::PAYMENT_STATUSES), fn ($q) => $q->where('status_payment', $paymentStatus))
+            ->when($dataStatus !== null && array_key_exists($dataStatus, Peserta::DATA_STATUSES), fn($q) => $q->where('status_data', $dataStatus))
+            ->when($paymentStatus !== null && array_key_exists($paymentStatus, Peserta::PAYMENT_STATUSES), fn($q) => $q->where('status_payment', $paymentStatus))
             ->latest()
             ->paginate(15)
             ->withQueryString();

@@ -1,20 +1,38 @@
 @extends('layouts.app')
 
-@section('title', 'Peserta')
+@section('title', 'Data Peserta')
 
 @section('content')
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         @include('partials.flash')
 
-        <h1 class="mb-6 text-3xl font-bold text-slate-900">Peserta</h1>
+        <div class="mb-6">
+            <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Panel panitia</p>
+            <h1 class="mt-1 text-3xl font-bold text-slate-900">Data Peserta</h1>
+        </div>
 
         @include('partials.panitia-nav', ['active' => 'peserta'])
 
+        {{-- Versi ringkas: muncul di bawah navbar setelah kotak cari di bawahnya tergulung.
+             Tombol dan Enter di sini mengirim form utama (form="search-full"), jadi filter status ikut. --}}
+        <div class="search-mini-wrap">
+            <div class="search-mini" data-search-mini="search-full">
+                <input type="search" form="search-full" value="{{ $search }}" placeholder="Cari nama, NRP, username"
+                    aria-label="Cari peserta" class="input">
+                <button type="submit" form="search-full" class="btn-primary" aria-label="Terapkan"><i data-lucide="search"
+                        class="size-4 shrink-0"></i> <span>Terapkan</span></button>
+                <a href="{{ route('panitia.peserta.index') }}" class="btn-secondary" aria-label="Reset"><i
+                        data-lucide="rotate-ccw" class="size-4 shrink-0"></i> <span>Reset</span></a>
+            </div>
+        </div>
+
         {{-- Cari dan filter --}}
-        <form method="GET" action="{{ route('panitia.peserta.index') }}" class="card mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <form method="GET" action="{{ route('panitia.peserta.index') }}" id="search-full"
+            class="card mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="lg:col-span-2">
                 <label for="q" class="label">Cari</label>
-                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Nama, NRP, username, atau program studi" class="input">
+                <input id="q" name="q" type="search" value="{{ $search }}"
+                    placeholder="Nama, NRP, username, atau program studi" class="input">
             </div>
 
             <div>
@@ -37,9 +55,11 @@
                 </select>
             </div>
 
-            <div class="flex gap-3 *:flex-1 sm:col-span-2 sm:*:flex-none lg:col-span-4">
-                <button type="submit" class="btn-primary"><i data-lucide="search" class="size-4 shrink-0"></i> Terapkan</button>
-                <a href="{{ route('panitia.peserta.index') }}" class="btn-secondary"><i data-lucide="rotate-ccw" class="size-4 shrink-0"></i> Reset</a>
+            <div class="btn-stack flex gap-3 sm:col-span-2 lg:col-span-4">
+                <button type="submit" class="btn-primary"><i data-lucide="search" class="size-4 shrink-0"></i>
+                    Terapkan</button>
+                <a href="{{ route('panitia.peserta.index') }}" class="btn-secondary"><i data-lucide="rotate-ccw"
+                        class="size-4 shrink-0"></i> Reset</a>
             </div>
         </form>
 
@@ -65,15 +85,24 @@
                             </td>
                             <td data-label="NRP" class="px-4 py-3">{{ $p->nrp }}</td>
                             <td data-label="Program studi" class="px-4 py-3">{{ $p->program_studi }}</td>
-                            <td data-label="Data" class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_data, 'label' => $p->dataStatusLabel()])</td>
-                            <td data-label="Pembayaran" class="px-4 py-3">@include('partials.status-badge', ['status' => $p->status_payment, 'label' => $p->paymentStatusLabel()])</td>
+                            <td data-label="Data" class="px-4 py-3">@include('partials.status-badge', [
+                                'status' => $p->status_data,
+                                'label' => $p->dataStatusLabel(),
+                            ])</td>
+                            <td data-label="Pembayaran" class="px-4 py-3">@include('partials.status-badge', [
+                                'status' => $p->status_payment,
+                                'label' => $p->paymentStatusLabel(),
+                            ])</td>
                             <td class="px-4 py-3 text-right">
-                                <a href="{{ route('panitia.peserta.show', $p) }}" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline">Detail <i data-lucide="arrow-right" class="size-3.5"></i></a>
+                                <a href="{{ route('panitia.peserta.show', $p) }}"
+                                    class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline">Detail
+                                    <i data-lucide="arrow-right" class="size-3.5"></i></a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada peserta yang cocok.</td>
+                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada peserta yang cocok.
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -81,7 +110,7 @@
         </div>
 
         <div class="mt-6">
-            {{ $peserta->links() }}
+            {{ $peserta->links('partials.pagination') }}
         </div>
     </div>
 @endsection

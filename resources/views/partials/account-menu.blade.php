@@ -1,6 +1,7 @@
 {{-- Menu "Akun" di navbar. Isinya berbeda untuk tamu, peserta, dan panitia. --}}
 <div class="relative" data-dropdown>
-    <button type="button" class="btn-secondary px-3" data-dropdown-button aria-expanded="false" aria-controls="account-menu">
+    <button type="button" class="btn-secondary nav-btn" data-dropdown-button aria-expanded="false"
+        aria-controls="account-menu">
         <i data-lucide="user-round" class="size-4 shrink-0"></i>
         <span class="hidden sm:inline">Akun</span>
         <i data-lucide="chevron-down" class="chevron size-4 shrink-0"></i>
@@ -9,7 +10,8 @@
     <div id="account-menu" class="dropdown-panel right-0 w-64" data-dropdown-panel>
         @guest
             <a href="{{ route('login') }}" class="menu-item"><i data-lucide="log-in" class="size-4 shrink-0"></i> Login</a>
-            <a href="{{ route('registration') }}" class="menu-item"><i data-lucide="user-plus" class="size-4 shrink-0"></i> Daftar</a>
+            <a href="{{ route('registration') }}" class="menu-item"><i data-lucide="user-plus" class="size-4 shrink-0"></i>
+                Daftar</a>
         @endguest
 
         @auth
@@ -31,15 +33,18 @@
                 </summary>
                 <div class="ml-5 border-l border-slate-200 pl-2">
                     @if (auth()->user()->isPeserta())
-                        <a href="{{ route('peserta.data.edit') }}" class="menu-item"><i data-lucide="user-pen" class="size-4 shrink-0"></i> Ubah Data</a>
+                        <a href="{{ route('peserta.data.edit') }}" class="menu-item"><i data-lucide="user-pen"
+                                class="size-4 shrink-0"></i> Ubah Data</a>
                     @endif
-                    <a href="{{ route('password.edit') }}" class="menu-item"><i data-lucide="key-round" class="size-4 shrink-0"></i> Password</a>
+                    <a href="{{ route('password.edit') }}" class="menu-item"><i data-lucide="key-round"
+                            class="size-4 shrink-0"></i> Password</a>
                 </div>
             </details>
 
             <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-slate-100 pt-1">
                 @csrf
-                <button type="submit" class="menu-item text-red-600"><i data-lucide="log-out" class="size-4 shrink-0"></i> Logout</button>
+                <button type="submit" class="menu-item text-red-600"><i data-lucide="log-out" class="size-4 shrink-0"></i>
+                    Logout</button>
             </form>
         @endauth
     </div>

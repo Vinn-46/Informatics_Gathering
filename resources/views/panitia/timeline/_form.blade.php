@@ -8,42 +8,59 @@
         @method($method)
     @endif
 
-    <p class="sm:col-span-2 text-xs text-slate-500">Kolom bertanda <span class="sm:col-span-2 text-red-600">*</span> wajib diisi.</p>
+    <p class="sm:col-span-2 text-xs text-slate-500">Kolom bertanda <span class="sm:col-span-2 text-red-600">*</span> wajib
+        diisi.</p>
 
     <div class="sm:col-span-2">
         <label for="judul" class="label label-required">Judul kegiatan</label>
-        <input id="judul" name="judul" type="text" value="{{ old('judul', $t?->judul) }}" required maxlength="255" class="input">
-        @error('judul') <p class="field-error">{{ $message }}</p> @enderror
+        <input id="judul" name="judul" type="text" value="{{ old('judul', $t?->judul) }}" required
+            maxlength="255" class="input">
+        @error('judul')
+            <p class="field-error">{{ $message }}</p>
+        @enderror
     </div>
 
     <div>
         <label for="waktu_mulai" class="label label-required">Waktu mulai</label>
-        <input id="waktu_mulai" name="waktu_mulai" type="text" data-datetime placeholder="dd/mm/yyyy jam:menit" value="{{ old('waktu_mulai', $t?->waktu_mulai?->format('Y-m-d H:i')) }}" required class="input">
-        @error('waktu_mulai') <p class="field-error">{{ $message }}</p> @enderror
+        <input id="waktu_mulai" name="waktu_mulai" type="text" data-datetime placeholder="dd/mm/yyyy jam:menit"
+            value="{{ old('waktu_mulai', $t?->waktu_mulai?->format('Y-m-d H:i')) }}" required class="input">
+        @error('waktu_mulai')
+            <p class="field-error">{{ $message }}</p>
+        @enderror
     </div>
 
     <div>
         <label for="waktu_selesai" class="label">Waktu selesai (opsional)</label>
-        <input id="waktu_selesai" name="waktu_selesai" type="text" data-datetime placeholder="dd/mm/yyyy jam:menit" value="{{ old('waktu_selesai', $t?->waktu_selesai?->format('Y-m-d H:i')) }}" class="input">
-        @error('waktu_selesai') <p class="field-error">{{ $message }}</p> @enderror
+        <input id="waktu_selesai" name="waktu_selesai" type="text" data-datetime placeholder="dd/mm/yyyy jam:menit"
+            value="{{ old('waktu_selesai', $t?->waktu_selesai?->format('Y-m-d H:i')) }}" class="input">
+        @error('waktu_selesai')
+            <p class="field-error">{{ $message }}</p>
+        @enderror
     </div>
 
     <div class="sm:col-span-2">
         <label for="lokasi" class="label">Lokasi (opsional)</label>
-        <input id="lokasi" name="lokasi" type="text" value="{{ old('lokasi', $t?->lokasi) }}" maxlength="255" class="input">
-        @error('lokasi') <p class="field-error">{{ $message }}</p> @enderror
+        <input id="lokasi" name="lokasi" type="text" value="{{ old('lokasi', $t?->lokasi) }}" maxlength="255"
+            class="input">
+        @error('lokasi')
+            <p class="field-error">{{ $message }}</p>
+        @enderror
     </div>
 
     <div class="sm:col-span-2">
         <label for="deskripsi" class="label">Deskripsi (opsional)</label>
         <textarea id="deskripsi" name="deskripsi" rows="3" maxlength="1000" class="input">{{ old('deskripsi', $t?->deskripsi) }}</textarea>
-        @error('deskripsi') <p class="field-error">{{ $message }}</p> @enderror
+        @error('deskripsi')
+            <p class="field-error">{{ $message }}</p>
+        @enderror
     </div>
 
-    <div class="flex flex-wrap gap-3 sm:col-span-2">
-        <button type="submit" class="btn-primary"><i data-lucide="save" class="size-4 shrink-0"></i> {{ $submit }}</button>
+    <div class="btn-stack flex flex-wrap gap-3 sm:col-span-2">
+        <button type="submit" class="btn-primary"><i data-lucide="save" class="size-4 shrink-0"></i>
+            {{ $submit }}</button>
         @if ($t)
-            <a href="{{ route('panitia.timeline.index') }}" class="btn-secondary"><i data-lucide="x" class="size-4 shrink-0"></i> Batal</a>
+            <a href="{{ route('panitia.event-settings') }}" class="btn-secondary"><i data-lucide="x"
+                    class="size-4 shrink-0"></i> Batal</a>
         @endif
     </div>
 </form>

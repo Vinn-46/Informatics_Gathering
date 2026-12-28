@@ -15,14 +15,20 @@
 
                 <div>
                     <label for="username" class="label label-required">Username</label>
-                    <input id="username" name="username" type="text" value="{{ old('username') }}" required autofocus autocomplete="username" class="input">
-                    @error('username') <p class="field-error">{{ $message }}</p> @enderror
+                    <input id="username" name="username" type="text" value="{{ old('username') }}" required autofocus
+                        autocomplete="username" class="input">
+                    @error('username')
+                        <p class="field-error">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
                     <label for="password" class="label label-required">Password</label>
-                    <input id="password" name="password" type="password" required autocomplete="current-password" class="input">
-                    @error('password') <p class="field-error">{{ $message }}</p> @enderror
+                    <input id="password" name="password" type="password" required autocomplete="current-password"
+                        class="input">
+                    @error('password')
+                        <p class="field-error">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <label class="flex items-center gap-2 text-sm text-slate-600">
@@ -30,9 +36,11 @@
                     Ingat saya di perangkat ini
                 </label>
 
-                <button type="submit" class="btn-primary w-full"><i data-lucide="log-in" class="size-4 shrink-0"></i> Masuk</button>
+                <button type="submit" class="btn-primary w-full"><i data-lucide="log-in" class="size-4 shrink-0"></i>
+                    Masuk</button>
 
-                <p class="text-center text-xs text-slate-500">Lupa password? Hubungi panitia untuk dibuatkan password baru.</p>
+                <p class="text-center text-xs text-slate-500">Lupa password? Hubungi panitia untuk dibuatkan password baru.
+                </p>
             </form>
 
             <p class="mt-6 text-center text-sm text-slate-500">

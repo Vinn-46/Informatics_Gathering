@@ -18,22 +18,30 @@
 
                 <div>
                     <label for="current_password" class="label label-required">Password lama</label>
-                    <input id="current_password" name="current_password" type="password" required autocomplete="current-password" class="input">
-                    @error('current_password') <p class="field-error">{{ $message }}</p> @enderror
+                    <input id="current_password" name="current_password" type="password" required
+                        autocomplete="current-password" class="input">
+                    @error('current_password')
+                        <p class="field-error">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
                     <label for="password" class="label label-required">Password baru</label>
-                    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" class="input">
-                    @error('password') <p class="field-error">{{ $message }}</p> @enderror
+                    <input id="password" name="password" type="password" required minlength="8"
+                        autocomplete="new-password" class="input">
+                    @error('password')
+                        <p class="field-error">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
                     <label for="password_confirmation" class="label label-required">Ulangi password baru</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" required minlength="8" autocomplete="new-password" class="input">
+                    <input id="password_confirmation" name="password_confirmation" type="password" required minlength="8"
+                        autocomplete="new-password" class="input">
                 </div>
 
-                <button type="submit" class="btn-primary w-full"><i data-lucide="save" class="size-4 shrink-0"></i> Simpan password</button>
+                <button type="submit" class="btn-primary w-full"><i data-lucide="save" class="size-4 shrink-0"></i> Simpan
+                    password</button>
             </form>
         </div>
     </div>

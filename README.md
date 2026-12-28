@@ -50,3 +50,14 @@ ipconfig
 ```
 lihat IPv4, pakai IP tersebut dengan port "8000" di HP, Tablet, dsb.
 Link: "http://IPv4:8000"
+### Akun Panitia (.env)
+- User : panitia
+- Pass : admin123
+### Jika mengubah .blade.php, .css, dan .js
+Biarkan `php artisan serve` tetap berjalan, namun jangan lupa gunakan command ini :
+```powershell
+npm run build
+php artisan view:clear
+php artisan config:clear
+php artisan optimize:clear
+```
