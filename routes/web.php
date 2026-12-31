@@ -11,6 +11,13 @@ use Illuminate\Support\Facades\Route;
 
 // ---- Publik ---------------------------------------------------------------
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::view('/faq', 'faq')->name('faq');
+Route::view('/kontak', 'contact')->name('contact');
+
+// Ganti bahasa dari panel Pengaturan, lalu kembali ke halaman semula
+Route::get('/bahasa/{locale}', fn (string $locale) => back()->withCookie(cookie()->forever('locale', $locale)))
+    ->whereIn('locale', ['id', 'en'])
+    ->name('locale');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
@@ -64,5 +71,6 @@ Route::middleware(['auth', 'role:panitia'])
 
         Route::post('/guide-book', [Panitia\GuidebookController::class, 'update'])->name('guidebook.update');
         Route::get('/guide-book/unduh', [Panitia\GuidebookController::class, 'download'])->name('guidebook.download');
+        Route::get('/guide-book/pratinjau', [Panitia\GuidebookController::class, 'preview'])->name('guidebook.preview');
         Route::delete('/guide-book', [Panitia\GuidebookController::class, 'destroy'])->name('guidebook.destroy');
     });

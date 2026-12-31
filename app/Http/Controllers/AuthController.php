@@ -27,7 +27,7 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()
-                ->withErrors(['username' => 'Username atau password salah.'])
+                ->withErrors(['username' => __('Username atau password salah.')])
                 ->onlyInput('username');
         }
 

@@ -46,6 +46,11 @@ import {
     Users,
     Wallet,
     X,
+    FileText,
+    Image,
+    Sun,
+    Moon,
+    MonitorCog,
 } from "lucide";
 
 // Ikon Lucide. Di HTML cukup tulis <i data-lucide="eye"></i>.
@@ -94,8 +99,17 @@ const icons = {
     Users,
     Wallet,
     X,
+    FileText,
+    Image,
+    Sun,
+    Moon,
+    MonitorCog,
 };
 const drawIcons = () => createIcons({ icons });
+
+// Bahasa halaman (lihat <html lang>). t('teks Indonesia', 'English text')
+const EN = document.documentElement.lang === "en";
+const t = (id, en) => (EN ? en : id);
 const icon = (name, classes = "size-4 shrink-0") =>
     `<i data-lucide="${name}" class="${classes}"></i>`;
 
@@ -114,7 +128,7 @@ document.querySelectorAll('input[type="password"]').forEach((input) => {
     button.className =
         "absolute inset-y-0 right-0 cursor-pointer px-3 text-slate-500 hover:text-indigo-600";
     button.innerHTML = icon("eye", "size-5");
-    button.setAttribute("aria-label", "Tampilkan password");
+    button.setAttribute("aria-label", t("Tampilkan password", "Show password"));
 
     button.addEventListener("click", () => {
         const show = input.type === "password";
@@ -122,7 +136,9 @@ document.querySelectorAll('input[type="password"]').forEach((input) => {
         button.innerHTML = icon(show ? "eye-off" : "eye", "size-5");
         button.setAttribute(
             "aria-label",
-            show ? "Sembunyikan password" : "Tampilkan password",
+            show
+                ? t("Sembunyikan password", "Hide password")
+                : t("Tampilkan password", "Show password"),
         );
         drawIcons();
     });
@@ -161,8 +177,8 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
         }
 
         button.innerHTML = ok
-            ? `${icon("check")} Tersalin`
-            : `${icon("circle-alert")} Gagal, salin manual`;
+            ? `${icon("check")} ${t("Tersalin", "Copied")}`
+            : `${icon("circle-alert")} ${t("Gagal, salin manual", "Failed, copy manually")}`;
         drawIcons();
         setTimeout(() => (button.innerHTML = label), 2000);
     });
@@ -330,6 +346,10 @@ document.addEventListener("keydown", (event) => {
 
 // Buka / tutup yang halus untuk FAQ dan "Pengaturan Akun"
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+// tanpa animasi: diminta perangkat, atau dimatikan di panel Pengaturan
+const calm = () =>
+    reducedMotion.matches ||
+    document.documentElement.classList.contains("no-anim");
 
 document.querySelectorAll("details[data-accordion]").forEach((details) => {
     const summary = details.querySelector("summary");
@@ -352,7 +372,7 @@ document.querySelectorAll("details[data-accordion]").forEach((details) => {
         animation = details.animate(
             { height: [`${from}px`, `${to}px`] },
             {
-                duration: reducedMotion.matches ? 0 : 320,
+                duration: calm() ? 0 : 320,
                 easing: "cubic-bezier(0.4, 0, 0.2, 1)",
             },
         );
@@ -361,6 +381,15 @@ document.querySelectorAll("details[data-accordion]").forEach((details) => {
             details.style.overflow = "";
             animation = null;
         };
+    });
+});
+
+// 3b. Filter yang langsung diterapkan begitu pilihannya berubah (form diberi data-auto-submit)
+document.querySelectorAll("form[data-auto-submit] select").forEach((select) => {
+    const initial = select.value;
+
+    select.addEventListener("change", () => {
+        if (select.value !== initial) select.form.requestSubmit(); // memilih yang sama tidak memuat ulang
     });
 });
 
@@ -382,7 +411,7 @@ document.addEventListener("submit", (event) => {
         setTimeout(() => {
             button.disabled = true;
             button.classList.add("opacity-60");
-            button.innerHTML = `${icon("loader-circle", "size-4 animate-spin")} Mengirim...`;
+            button.innerHTML = `${icon("loader-circle", "size-4 animate-spin")} ${t("Mengirim...", "Sending...")}`;
             drawIcons();
         });
     }
@@ -419,7 +448,12 @@ document
             if (!file) return;
 
             if (file.size > maxMb * 1024 * 1024) {
-                input.setCustomValidity(`Ukuran file maksimal ${maxMb} MB.`);
+                input.setCustomValidity(
+                    t(
+                        `Ukuran file maksimal ${maxMb} MB.`,
+                        `The file may not be larger than ${maxMb} MB.`,
+                    ),
+                );
                 input.reportValidity();
                 input.value = "";
                 input.setCustomValidity("");
@@ -432,23 +466,24 @@ document
                 const image = document.createElement("img");
                 url = URL.createObjectURL(file);
                 image.src = url;
-                image.alt = "Pratinjau bukti pembayaran";
+                image.alt = t(
+                    "Pratinjau bukti pembayaran",
+                    "Payment proof preview",
+                );
                 image.className = "max-h-64 rounded-lg border border-slate-200";
                 preview.append(image);
             } else {
-                preview.textContent = `File dipilih: ${file.name}`;
+                preview.textContent = `${t("File dipilih", "Selected file")}: ${file.name}`;
             }
         });
     });
 
-// 6. Pemilih tanggal yang selalu dd/mm/yyyy dan jam 24
-flatpickr("[data-datetime]", {
-    locale: Indonesian,
-    enableTime: true,
-    time_24hr: true,
-    dateFormat: "Y-m-d H:i", // yang dikirim ke server
+// 6. Pemilih tanggal yang selalu dd/mm/yyyy (tanpa jam)
+flatpickr("[data-datepicker]", {
+    ...(EN ? {} : { locale: Indonesian }),
+    dateFormat: "Y-m-d", // yang dikirim ke server
     altInput: true,
-    altFormat: "d/m/Y H:i", // yang dilihat pengguna
+    altFormat: "d/m/Y", // yang dilihat pengguna
     disableMobile: true,
     onReady: (dates, value, picker) => {
         // kolom tampilan mengambil id asli supaya <label> tetap berfungsi
@@ -466,6 +501,9 @@ document.querySelectorAll("[data-scroller]").forEach((scroller) => {
     const update = () => {
         const max = track.scrollWidth - track.clientWidth;
         nav.hidden = max <= 1;
+        // dipakai galeri untuk gradasi di tepi
+        scroller.classList.toggle("more-left", track.scrollLeft > 1);
+        scroller.classList.toggle("more-right", track.scrollLeft < max - 1);
         previous.disabled = track.scrollLeft <= 1;
         next.disabled = track.scrollLeft >= max - 1;
     };
@@ -477,12 +515,12 @@ document.querySelectorAll("[data-scroller]").forEach((scroller) => {
                 parseFloat(getComputedStyle(track).columnGap);
             track.scrollBy({
                 left: Number(button.dataset.scroll) * step,
-                behavior: reducedMotion.matches ? "auto" : "smooth",
+                behavior: calm() ? "instant" : "smooth",
             });
         });
     });
 
-    const current = track.querySelector(".is-now");
+    const current = track.querySelector(".is-now, .is-next");
     if (current)
         track.scrollLeft =
             current.offsetLeft - track.firstElementChild.offsetLeft;
@@ -492,21 +530,116 @@ document.querySelectorAll("[data-scroller]").forEach((scroller) => {
     update();
 });
 
-// 8. Kotak cari ringkas: tampil setelah kotak cari utama tergulung. Animasinya diatur di app.css
+// 8. Kotak cari peserta. Card-nya tergulir seperti biasa; hanya kotak cari dan dua tombolnya
+//    yang berpindah menjadi satu baris di bawah navbar. Kecepatannya: --speed di app.css
 document.querySelectorAll("[data-search-mini]").forEach((mini) => {
     const full = document.getElementById(mini.dataset.searchMini);
     const header = document.querySelector("body > header");
-    const miniInput = mini.querySelector("input");
-    const fullInput = full.querySelector('input[name="q"]');
+    const selectors = ['input[type="search"]', 'button[type="submit"]', "a"];
+    const inCard = selectors.map((selector) => full.querySelector(selector));
+    const inRow = selectors.map((selector) => mini.querySelector(selector));
+    const [fullInput] = inCard;
+    const [miniInput] = inRow;
 
-    const update = () => {
+    let progress = 0; // 0 = masih di dalam card, 1 = sudah menjadi satu baris
+    let target = 0;
+    let frame = null;
+    let last = 0;
+
+    const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+    const mix = (a, b, t) => `${a + (b - a) * t}px`;
+
+    // Gambar posisi di antara card (0) dan baris ringkas (1)
+    const draw = () => {
+        const focused = document.activeElement;
+        const active = progress > 0;
+
+        mini.style.height = "";
+        inRow.forEach((el) =>
+            Object.assign(el.style, {
+                position: "",
+                left: "",
+                top: "",
+                width: "",
+                margin: "",
+                transition: "",
+            }),
+        );
+        mini.classList.toggle("is-visible", active);
+        mini.inert = !active; // saat tersembunyi tidak bisa diklik atau difokus
+        full.classList.toggle("is-docked", active);
+        mini.style.setProperty("--fade", ease(progress));
+
+        // kursor ketik ikut pindah, supaya keyboard HP tidak menutup
+        if (active && focused === fullInput)
+            miniInput.focus({ preventScroll: true });
+        if (!active && focused === miniInput)
+            fullInput.focus({ preventScroll: true });
+
+        if (!active || progress === 1) return;
+
+        const origin = mini.getBoundingClientRect();
+        const ends = inRow.map((el) => ({
+            left: el.offsetLeft,
+            top: el.offsetTop,
+            width: el.offsetWidth,
+        }));
+        mini.style.height = `${mini.offsetHeight}px`;
+
+        inRow.forEach((el, i) => {
+            const start = inCard[i].getBoundingClientRect(); // dibaca tiap frame, jadi tetap pas walau sedang di-scroll
+            const end = ends[i];
+            // tombol bergeser ke samping lebih dulu supaya tidak menimpa kotak cari
+            const side = ease(i ? Math.min(1, progress * 2) : progress);
+            Object.assign(el.style, {
+                position: "absolute",
+                margin: "0",
+                transition: "none",
+                left: mix(start.left - origin.left, end.left, side),
+                width: mix(start.width, end.width, side),
+                top: mix(start.top - origin.top, end.top, ease(progress)),
+            });
+        });
+    };
+
+    const tick = (now) => {
+        const duration =
+            parseFloat(getComputedStyle(mini).getPropertyValue("--speed")) *
+                1000 || 500;
+        const step = Math.max(0, now - last) / duration;
+        last = now;
+        progress =
+            target > progress
+                ? Math.min(target, progress + step)
+                : Math.max(target, progress - step);
+        draw();
+        frame = progress === target ? null : requestAnimationFrame(tick);
+    };
+
+    const update = (animate = true) => {
         const top = header?.offsetHeight ?? 0;
         mini.parentElement.style.setProperty("--header-h", `${top}px`);
 
-        const visible =
-            full.getBoundingClientRect().bottom < top + mini.offsetHeight;
-        mini.classList.toggle("is-visible", visible);
-        mini.inert = !visible; // saat tersembunyi tidak bisa diklik atau difokus
+        // pindah ketika kotak cari di card sampai di posisi baris ringkas (jarak 6px mencegah bolak-balik)
+        const line = top + parseFloat(getComputedStyle(mini).paddingTop);
+        const next =
+            fullInput.getBoundingClientRect().top <= line + (target ? 6 : 0)
+                ? 1
+                : 0;
+
+        if (!animate || calm()) {
+            cancelAnimationFrame(frame);
+            frame = null;
+            target = progress = next;
+            draw();
+            return;
+        }
+
+        target = next;
+        if (!frame && progress !== target) {
+            last = performance.now();
+            frame = requestAnimationFrame(tick);
+        }
     };
 
     // isi kata kunci selalu sama di kedua kotak
@@ -517,7 +650,137 @@ document.querySelectorAll("[data-search-mini]").forEach((mini) => {
         miniInput.value = fullInput.value;
     });
 
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
+    addEventListener("scroll", () => update(), { passive: true });
+    addEventListener("resize", () => update());
+    update(false);
+});
+
+// 9. Penanda "bisa di-scroll": batang di kanan yang mengikuti posisi gulir
+document.querySelectorAll("[data-scroll-indicator]").forEach((area) => {
+    const box = area.firstElementChild;
+    const bar = document.createElement("span");
+    const thumb = document.createElement("span");
+    bar.className = "scroll-bar";
+    bar.setAttribute("aria-hidden", "true");
+    bar.append(thumb);
+    area.append(bar);
+
+    const update = () => {
+        const max = box.scrollHeight - box.clientHeight;
+        area.classList.toggle("can-scroll", max > 1);
+        area.classList.toggle("at-end", box.scrollTop >= max - 1);
+        if (max <= 1) return;
+
+        const size = Math.max(box.clientHeight / box.scrollHeight, 0.12);
+        thumb.style.height = `${size * 100}%`;
+        thumb.style.top = `${(box.scrollTop / max) * (1 - size) * 100}%`;
+    };
+
+    box.addEventListener("scroll", update, { passive: true });
+    const resize = new ResizeObserver(update);
+    resize.observe(box);
+    if (box.firstElementChild) resize.observe(box.firstElementChild); // isi membesar, mis. "Teks lebih besar"
+    new MutationObserver(update).observe(box, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+    }); // isi PDF menyusul
     update();
 });
+
+// 10. Pratinjau Guide Book. Laptop memakai penampil PDF bawaan browser; HP (yang tidak bisa
+//     menampilkan PDF di dalam halaman) digambar dengan PDF.js, halaman demi halaman
+async function drawPdf(box, url) {
+    try {
+        const [pdfjs, { default: workerUrl }] = await Promise.all([
+            import("pdfjs-dist/legacy/build/pdf.mjs"),
+            import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url"),
+        ]);
+        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+        const pdf = await pdfjs.getDocument({ url }).promise;
+        const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
+
+        const draw = async (canvas) => {
+            const page = await pdf.getPage(Number(canvas.dataset.page));
+            const natural = page.getViewport({ scale: 1 });
+            const scale =
+                (canvas.clientWidth / natural.width) *
+                Math.min(window.devicePixelRatio, 2);
+            const viewport = page.getViewport({ scale });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            canvas.style.aspectRatio = `${natural.width} / ${natural.height}`;
+            await page.render({ canvas, viewport }).promise;
+        };
+
+        // halaman baru digambar saat hampir terlihat, supaya HP tidak berat
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries
+                    .filter((entry) => entry.isIntersecting)
+                    .forEach((entry) => {
+                        observer.unobserve(entry.target);
+                        draw(entry.target).catch(console.error);
+                    });
+            },
+            { root: box, rootMargin: "300px" },
+        );
+
+        box.replaceChildren();
+        for (let number = 1; number <= pdf.numPages; number++) {
+            const canvas = document.createElement("canvas");
+            canvas.className = "pdf-page";
+            canvas.dataset.page = number;
+            canvas.style.aspectRatio = `${first.width} / ${first.height}`;
+            canvas.setAttribute("role", "img");
+            canvas.setAttribute(
+                "aria-label",
+                t(
+                    `Halaman ${number} dari ${pdf.numPages}`,
+                    `Page ${number} of ${pdf.numPages}`,
+                ),
+            );
+            box.append(canvas);
+            observer.observe(canvas);
+        }
+    } catch (error) {
+        console.error(error);
+        box.textContent = t(
+            'Pratinjau tidak bisa ditampilkan. Gunakan "Buka di tab baru".',
+            'The preview cannot be shown. Use "Open in new tab".',
+        );
+    }
+}
+
+document.querySelectorAll("[data-pdf]").forEach((box) => {
+    const phone = window.matchMedia("(pointer: coarse)").matches;
+
+    if (navigator.pdfViewerEnabled && !phone) {
+        const frame = document.createElement("iframe");
+        frame.src = `${box.dataset.pdf}#view=FitH`;
+        frame.title = t("Pratinjau guide book", "Guide book preview");
+        box.classList.add("is-native");
+        box.replaceChildren(frame);
+    } else {
+        drawPdf(box, box.dataset.pdf);
+    }
+});
+
+// 11. Ganti bahasa memuat ulang halaman: kembalikan posisi scroll dan buka lagi panel Pengaturan
+document.querySelectorAll("[data-locale]").forEach((link) => {
+    link.addEventListener("click", () => {
+        try {
+            sessionStorage.setItem("afterLocale", window.scrollY);
+        } catch {}
+    });
+});
+
+try {
+    const saved = sessionStorage.getItem("afterLocale");
+    if (saved !== null) {
+        sessionStorage.removeItem("afterLocale");
+        window.scrollTo({ top: Number(saved), behavior: "instant" });
+        const settings = document.querySelector(".settings");
+        if (settings) setDropdown(settings, true);
+    }
+} catch {}

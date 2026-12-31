@@ -1,8 +1,12 @@
 @php
     $tabs = [
-        'dashboard' => ['icon' => 'layout-dashboard', 'label' => 'Ringkasan', 'url' => route('panitia.dashboard')],
-        'peserta' => ['icon' => 'users', 'label' => 'Data Peserta', 'url' => route('panitia.peserta.index')],
-        'settings' => ['icon' => 'settings', 'label' => 'Pengaturan Acara', 'url' => route('panitia.event-settings')],
+        'dashboard' => ['icon' => 'layout-dashboard', 'label' => __('Ringkasan'), 'url' => route('panitia.dashboard')],
+        'peserta' => ['icon' => 'users', 'label' => __('Data Peserta'), 'url' => route('panitia.peserta.index')],
+        'settings' => [
+            'icon' => 'settings',
+            'label' => __('Pengaturan Acara'),
+            'url' => route('panitia.event-settings'),
+        ],
     ];
     $current = $tabs[$active] ?? $tabs['dashboard'];
 @endphp

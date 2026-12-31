@@ -58,4 +58,19 @@ return [
         ],
     ],
 
+    'galeri' => [
+    ['gambar' => null, 'judul' => 'Foto kegiatan 1'],
+    ['gambar' => null, 'judul' => 'Foto kegiatan 2'],
+    ['gambar' => null, 'judul' => 'Foto kegiatan 3'],
+    
+    ],
+    'video' => null,   // YouTube video ID
+    'sosial' => [],    // ['Instagram' => 'https://instagram.com/...']
+    'sponsor' => [],   // [['nama' => '...', 'logo' => 'images/sponsor/a.png']]
+
+    // Peta di halaman Kontak (pin Google Maps dicari dari nama + alamat ini)
+    'peta' => [
+        'nama' => 'Ubaya Training Center',
+        'alamat' => 'Jl. Udayana, Tamiajeng, Trawas, Mojokerto, Jawa Timur',
+    ],
 ];

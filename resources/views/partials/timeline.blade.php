@@ -1,67 +1,92 @@
-{{-- Daftar jadwal acara dikelompokkan per hari. Dipakai di homepage dan dashboard peserta. --}}
+{{-- Timeline acara: judul, titik dengan garis putus-putus, lalu kartu tanggal.
+     Dipakai di homepage dan dashboard peserta. --}}
 @php
-    $days = $timelines->groupBy(fn($item) => $item->waktu_mulai->toDateString());
+    $now = now();
+    // Timeline dihitung per hari: mulai dari awal hari pertama sampai akhir hari terakhir
+    $startOf = fn($item) => $item->waktu_mulai->copy()->startOfDay();
+    $endOf = fn($item) => ($item->waktu_selesai ?? $item->waktu_mulai)->copy()->endOfDay();
+    $running = $timelines->contains(fn($item) => $now->gte($startOf($item)) && $now->lte($endOf($item)));
+    // Kegiatan terdekat yang akan datang hanya ditandai kalau tidak ada yang sedang berlangsung
+    $next = $running ? null : $timelines->first(fn($item) => $now->lt($startOf($item)));
 @endphp
 
 @if ($timelines->isEmpty())
-    <p class="text-slate-500">Jadwal acara akan segera diumumkan.</p>
+    <p class="text-slate-500">{{ __('Jadwal acara akan segera diumumkan.') }}</p>
 @else
-    <div class="timeline">
-        @foreach ($days as $date => $items)
-            @php
-                $dayLabel = \Illuminate\Support\Carbon::parse($date)->translatedFormat('l, d F Y');
-            @endphp
-            <div data-scroller>
-                <div class="timeline-head">
-                    <h3 class="timeline-day">{{ $dayLabel }}</h3>
+    <div class="timeline" data-scroller>
+        {{-- Tombol geser, muncul hanya jika kolomnya tidak muat --}}
+        <div class="timeline-nav" data-scroll-nav hidden>
+            <button type="button" class="scroll-button" data-scroll="-1" aria-label="{{ __('Geser ke kiri') }}"><i
+                    data-lucide="chevron-left" class="size-4"></i></button>
+            <button type="button" class="scroll-button" data-scroll="1" aria-label="{{ __('Geser ke kanan') }}"><i
+                    data-lucide="chevron-right" class="size-4"></i></button>
+        </div>
 
-                    {{-- Tombol geser, muncul hanya jika kartunya tidak muat --}}
-                    <div class="timeline-nav" data-scroll-nav hidden>
-                        <button type="button" class="scroll-button" data-scroll="-1" aria-label="Geser ke kiri"><i
-                                data-lucide="chevron-left" class="size-4"></i></button>
-                        <button type="button" class="scroll-button" data-scroll="1" aria-label="Geser ke kanan"><i
-                                data-lucide="chevron-right" class="size-4"></i></button>
+        <ol class="timeline-track" data-track tabindex="0" aria-label="{{ __('Jadwal acara') }}">
+            @foreach ($timelines as $item)
+                @php
+                    $start = $item->waktu_mulai;
+                    $end = $item->waktu_selesai;
+
+                    if ($now->lt($startOf($item))) {
+                        $state = $next && $item->is($next) ? 'is-next' : 'is-later';
+                    } else {
+                        $state = $now->lte($endOf($item)) ? 'is-now' : 'is-past';
+                    }
+
+                    $isRange = $end && !$end->isSameDay($start);
+                    $splitYear = $isRange && $end->year !== $start->year;
+                @endphp
+
+                <li class="timeline-item {{ $state }}">
+                    <h4 class="timeline-title">{{ $item->judul }}</h4>
+
+                    <div class="timeline-point" aria-hidden="true">
+                        <span class="timeline-marker"></span>
                     </div>
-                </div>
 
-                <ol class="timeline-track" data-track tabindex="0" aria-label="Jadwal {{ $dayLabel }}">
-                    @foreach ($items as $item)
-                        @php
-                            // Tanpa waktu selesai, kegiatan dianggap berlangsung 1 jam
-                            $end = $item->waktu_selesai ?? $item->waktu_mulai->copy()->addHour();
-                            $state = now()->lt($item->waktu_mulai)
-                                ? 'is-next'
-                                : (now()->lte($end)
-                                    ? 'is-now'
-                                    : 'is-past');
-                        @endphp
-                        <li class="timeline-item {{ $state }}">
-                            <span class="timeline-marker" aria-hidden="true"></span>
-                            <p class="timeline-time">
-                                {{ $item->timeRange() }}
-                                @if ($state === 'is-now')
-                                    <span
-                                        class="rounded-full bg-indigo-600 px-2 pt-0.5 pb-1 text-xs text-white">Berlangsung</span>
-                                @endif
+                    <div class="timeline-card">
+                        @if ($state === 'is-now')
+                            <span class="sr-only">{{ __('Sedang berlangsung:') }}</span>
+                        @endif
+
+                        @if ($splitYear)
+                            {{-- Beda tahun: tiap tanggal punya tahunnya sendiri --}}
+                            <p class="timeline-dates">
+                                <span><span class="timeline-date">{{ $start->translatedFormat('j M') }}</span> <span
+                                        class="timeline-year">{{ $start->year }}</span></span>
+                                <span class="timeline-dash" aria-hidden="true"></span><span
+                                    class="sr-only">{{ __('sampai') }}</span>
+                                <span><span class="timeline-date">{{ $end->translatedFormat('j M') }}</span> <span
+                                        class="timeline-year">{{ $end->year }}</span></span>
                             </p>
+                        @elseif ($isRange)
+                            <p class="timeline-dates">
+                                <span class="timeline-date">{{ $start->translatedFormat('j M') }}</span>
+                                <span class="timeline-dash" aria-hidden="true"></span><span
+                                    class="sr-only">{{ __('sampai') }}</span>
+                                <span class="timeline-date">{{ $end->translatedFormat('j M') }}</span>
+                            </p>
+                            <p class="timeline-year">{{ $start->year }}</p>
+                        @else
+                            <p class="timeline-date">{{ $start->translatedFormat('j F') }}</p>
+                            <p class="timeline-year">{{ $start->year }}</p>
+                        @endif
 
-                            <div class="timeline-card">
-                                <h4 class="font-semibold text-slate-900">{{ $item->judul }}</h4>
+                        {{-- Keterangan tambahan, hanya kalau diisi panitia --}}
+                        @if ($item->lokasi || $item->deskripsi)
+                            <div class="timeline-extra">
                                 @if ($item->lokasi)
-                                    <p class="with-icon mt-1 text-sm text-slate-500">
-                                        <i data-lucide="map-pin"></i>
-                                        <span><span class="sr-only">Lokasi:</span> {{ $item->lokasi }}</span>
-                                    </p>
+                                    <p><span class="sr-only">{{ __('Lokasi:') }}</span> {{ $item->lokasi }}</p>
                                 @endif
                                 @if ($item->deskripsi)
-                                    <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ $item->deskripsi }}
-                                    </p>
+                                    <p class="whitespace-pre-line">{{ $item->deskripsi }}</p>
                                 @endif
                             </div>
-                        </li>
-                    @endforeach
-                </ol>
-            </div>
-        @endforeach
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ol>
     </div>
 @endif

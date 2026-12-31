@@ -54,7 +54,7 @@ class RegistrationController extends Controller
         });
 
         if (! $user) {
-            return redirect()->route('home')->with('error', RegistrationStatus::closedReason() ?? 'Pendaftaran sudah ditutup.');
+            return redirect()->route('home')->with('error', RegistrationStatus::closedReason() ?? __('Pendaftaran sudah ditutup.'));
         }
 
         // Peserta langsung login supaya bisa lanjut ke langkah 2 (pembayaran).
@@ -63,6 +63,6 @@ class RegistrationController extends Controller
 
         return redirect()
             ->route('payment.show', ['registration' => 1])
-            ->with('success', 'Data peserta tersimpan. Lanjutkan ke langkah 2: pembayaran.');
+            ->with('success', __('Data peserta tersimpan. Lanjutkan ke langkah 2: pembayaran.'));
     }
 }

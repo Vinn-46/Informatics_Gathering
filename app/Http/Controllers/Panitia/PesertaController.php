@@ -25,12 +25,12 @@ class PesertaController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('nrp', 'like', "%{$search}%")
                         ->orWhere('program_studi', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
                             ->orWhere('username', 'like', "%{$search}%"));
                 });
             })
-            ->when($dataStatus !== null && array_key_exists($dataStatus, Peserta::DATA_STATUSES), fn($q) => $q->where('status_data', $dataStatus))
-            ->when($paymentStatus !== null && array_key_exists($paymentStatus, Peserta::PAYMENT_STATUSES), fn($q) => $q->where('status_payment', $paymentStatus))
+            ->when($dataStatus !== null && array_key_exists($dataStatus, Peserta::DATA_STATUSES), fn ($q) => $q->where('status_data', $dataStatus))
+            ->when($paymentStatus !== null && array_key_exists($paymentStatus, Peserta::PAYMENT_STATUSES), fn ($q) => $q->where('status_payment', $paymentStatus))
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -62,14 +62,14 @@ class PesertaController extends Controller
         $peserta->notes_data = $data['status'] === 'terverifikasi' ? null : ($data['notes'] ?? null);
         $peserta->save();
 
-        return back()->with('success', 'Status data peserta diperbarui.');
+        return back()->with('success', __('Status data peserta diperbarui.'));
     }
 
     /** Verifikasi bukti pembayaran. */
     public function verifyPayment(Request $request, Peserta $peserta): RedirectResponse
     {
         if (! $peserta->hasProof()) {
-            return back()->with('error', 'Peserta belum mengunggah bukti pembayaran.');
+            return back()->with('error', __('Peserta belum mengunggah bukti pembayaran.'));
         }
 
         $data = $request->validate([
@@ -81,7 +81,7 @@ class PesertaController extends Controller
         $peserta->notes_payment = $data['status'] === 'terverifikasi' ? null : ($data['notes'] ?? null);
         $peserta->save();
 
-        return back()->with('success', 'Status pembayaran peserta diperbarui.');
+        return back()->with('success', __('Status pembayaran peserta diperbarui.'));
     }
 
     /** Buat password sementara untuk peserta yang lupa password. Hanya ditampilkan sekali. */
@@ -92,7 +92,7 @@ class PesertaController extends Controller
 
         $peserta->user->update(['password' => $password]);
 
-        return back()->with('success', "Password baru untuk {$peserta->user->username}: {$password} (catat dan kirim ke peserta, tidak akan ditampilkan lagi).");
+        return back()->with('success', __('Password baru untuk :username: :password (catat dan kirim ke peserta, tidak akan ditampilkan lagi).', ['username' => $peserta->user->username, 'password' => $password]));
     }
 
     /** Hapus peserta beserta akun dan bukti pembayarannya. */
@@ -107,6 +107,6 @@ class PesertaController extends Controller
             Storage::disk('local')->delete($path);
         }
 
-        return redirect()->route('panitia.peserta.index')->with('success', "Peserta {$name} dihapus.");
+        return redirect()->route('panitia.peserta.index')->with('success', __('Peserta :name dihapus.', ['name' => $name]));
     }
 }

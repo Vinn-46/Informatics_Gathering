@@ -34,6 +34,13 @@ class Peserta extends Model
         'ditolak' => 'Ditolak',
     ];
 
+    // Pilihan status pembayaran yang bisa dipilih panitia
+    public const REVIEW_PAYMENT_STATUSES = [
+        'menunggu' => 'Menunggu verifikasi',
+        'terverifikasi' => 'Lunas (terverifikasi)',
+        'ditolak' => 'Ditolak',
+    ];
+
     // Hanya data isian peserta yang boleh diisi massal.
     // Kolom status diisi lewat kode (oleh sistem atau panitia), bukan dari form peserta.
     protected $fillable = [
@@ -51,6 +58,7 @@ class Peserta extends Model
         ];
     }
 
+    /** Alergi yang dikosongkan otomatis tersimpan sebagai "Tidak Ada". */
     protected function alergi(): Attribute
     {
         return Attribute::make(
@@ -65,17 +73,23 @@ class Peserta extends Model
 
     public function dietLabel(): string
     {
-        return self::DIETS[$this->pola_makan] ?? $this->pola_makan;
+        return __(self::DIETS[$this->pola_makan] ?? $this->pola_makan);
     }
 
     public function dataStatusLabel(): string
     {
-        return self::DATA_STATUSES[$this->status_data] ?? $this->status_data;
+        return __(self::DATA_STATUSES[$this->status_data] ?? $this->status_data);
     }
 
     public function paymentStatusLabel(): string
     {
-        return self::PAYMENT_STATUSES[$this->status_payment] ?? $this->status_payment;
+        return __(self::PAYMENT_STATUSES[$this->status_payment] ?? $this->status_payment);
+    }
+
+    /** Isi kolom alergi untuk ditampilkan. Hanya "Tidak Ada" (isian sistem) yang diterjemahkan. */
+    public function alergiLabel(): string
+    {
+        return filled($this->alergi) && $this->alergi !== self::NO_ALLERGY ? $this->alergi : __(self::NO_ALLERGY);
     }
 
     public function hasProof(): bool
@@ -88,6 +102,7 @@ class Peserta extends Model
         return $this->hasProof() && str_ends_with(strtolower($this->payment_proof_path), '.pdf');
     }
 
+    /** Aturan validasi data peserta, dipakai di registrasi dan di form ubah data. */
     public static function dataRules(?int $ignoreParticipantId = null): array
     {
         return [

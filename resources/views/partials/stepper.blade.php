@@ -1,5 +1,5 @@
 @php
-    $steps = [1 => 'Data Peserta', 2 => 'Pembayaran'];
+    $steps = [1 => __('Data Peserta'), 2 => __('Pembayaran')];
 @endphp
 <ol class="mb-8 flex items-center justify-center gap-3 text-sm font-semibold">
     @foreach ($steps as $number => $label)

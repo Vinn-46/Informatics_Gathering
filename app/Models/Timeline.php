@@ -22,16 +22,18 @@ class Timeline extends Model
         ];
     }
 
-    public function timeRange(): string
+    /** Contoh: "3 Apr 2027" atau "31 Des 2026 – 20 Feb 2027". Jam tidak ditampilkan. */
+    public function dateRange(): string
     {
-        $text = $this->waktu_mulai->format('H:i');
+        $start = $this->waktu_mulai;
+        $end = $this->waktu_selesai;
 
-        if ($this->waktu_selesai) {
-            $text .= $this->waktu_selesai->isSameDay($this->waktu_mulai)
-                ? ' – ' . $this->waktu_selesai->format('H:i')
-                : ' – ' . $this->waktu_selesai->translatedFormat('d M H:i');
+        if (! $end || $end->isSameDay($start)) {
+            return $start->translatedFormat('j M Y');
         }
 
-        return $text . ' ' . $this->waktu_mulai->format('T');
+        $from = $start->translatedFormat($end->year === $start->year ? 'j M' : 'j M Y');
+
+        return $from . ' – ' . $end->translatedFormat('j M Y');
     }
 }

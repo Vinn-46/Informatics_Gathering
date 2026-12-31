@@ -7,6 +7,7 @@ use App\Models\Timeline;
 use App\Support\IdMessages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class TimelineController extends Controller
 {
@@ -14,7 +15,7 @@ class TimelineController extends Controller
     {
         Timeline::create($this->validated($request));
 
-        return back()->with('success', 'Jadwal ditambahkan.');
+        return back()->with('success', __('Jadwal ditambahkan.'));
     }
 
     public function edit(Timeline $timeline)
@@ -26,24 +27,30 @@ class TimelineController extends Controller
     {
         $timeline->update($this->validated($request));
 
-        return redirect()->route('panitia.event-settings')->with('success', 'Jadwal diperbarui.');
+        return redirect()->route('panitia.event-settings')->with('success', __('Jadwal diperbarui.'));
     }
 
     public function destroy(Timeline $timeline): RedirectResponse
     {
         $timeline->delete();
 
-        return back()->with('success', 'Jadwal dihapus.');
+        return back()->with('success', __('Jadwal dihapus.'));
     }
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'judul' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'waktu_mulai' => ['required', 'date'],
-            'waktu_selesai' => ['nullable', 'date', 'after:waktu_mulai'],
+            'waktu_selesai' => ['nullable', 'date', 'after_or_equal:waktu_mulai'],
         ], IdMessages::messages(), IdMessages::attributes());
+
+        // Panitia hanya memilih tanggal: simpan sebagai satu hari penuh
+        $data['waktu_selesai'] = Carbon::parse($data['waktu_selesai'] ?? $data['waktu_mulai'])->endOfDay();
+        $data['waktu_mulai'] = Carbon::parse($data['waktu_mulai'])->startOfDay();
+
+        return $data;
     }
 }

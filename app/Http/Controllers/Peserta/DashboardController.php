@@ -31,7 +31,7 @@ class DashboardController extends Controller
         $peserta = $request->user()->peserta()->firstOrFail();
 
         if ($peserta->status_data === 'terverifikasi') {
-            return redirect()->route('dashboard')->with('error', 'Data Anda sudah terverifikasi dan tidak bisa diubah.');
+            return redirect()->route('dashboard')->with('error', __('Data Anda sudah terverifikasi dan tidak bisa diubah.'));
         }
 
         return view('peserta.edit-data', ['peserta' => $peserta]);
@@ -43,7 +43,7 @@ class DashboardController extends Controller
         $peserta = $user->peserta()->firstOrFail();
 
         if ($peserta->status_data === 'terverifikasi') {
-            return redirect()->route('dashboard')->with('error', 'Data Anda sudah terverifikasi dan tidak bisa diubah.');
+            return redirect()->route('dashboard')->with('error', __('Data Anda sudah terverifikasi dan tidak bisa diubah.'));
         }
 
         $data = $request->validate(
@@ -62,7 +62,7 @@ class DashboardController extends Controller
             $peserta->save();
         });
 
-        return redirect()->route('dashboard')->with('success', 'Data berhasil diperbarui dan menunggu verifikasi panitia.');
+        return redirect()->route('dashboard')->with('success', __('Data berhasil diperbarui dan menunggu verifikasi panitia.'));
     }
 
     public function guidebook(Request $request)

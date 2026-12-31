@@ -14,7 +14,7 @@ class GuidebookController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'guidebook' => ['required', 'file', 'mimes:pdf', 'max:20480'], // 20 MB
+            'guidebook' => ['required', 'file', 'mimes:pdf', 'max:30720'], // 30 MB
         ], IdMessages::messages(), IdMessages::attributes());
 
         $request->file('guidebook')->storeAs(
@@ -23,7 +23,7 @@ class GuidebookController extends Controller
             'local'
         );
 
-        return back()->with('success', 'Guide book berhasil diunggah. Peserta sekarang bisa mengunduhnya.');
+        return back()->with('success', __('Guide book berhasil diunggah. Peserta sekarang bisa mengunduhnya.'));
     }
 
     public function download()
@@ -33,10 +33,21 @@ class GuidebookController extends Controller
         return Guidebook::disk()->download(Guidebook::PATH, 'Guide-Book.pdf');
     }
 
+    /** PDF yang sama, ditampilkan di halaman (bukan diunduh). */
+    public function preview()
+    {
+        abort_unless(Guidebook::exists(), 404, 'Guide book belum diunggah.');
+
+        return Guidebook::disk()->response(Guidebook::PATH, 'Guide-Book.pdf', [
+            'Content-Type' => 'application/pdf',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
     public function destroy(): RedirectResponse
     {
         Guidebook::disk()->delete(Guidebook::PATH);
 
-        return back()->with('success', 'Guide book dihapus.');
+        return back()->with('success', __('Guide book dihapus.'));
     }
 }

@@ -2,11 +2,21 @@
 
 namespace App\Support;
 
-/** Pesan validasi Bahasa Indonesia, dipakai di semua form. */
+/** Pesan validasi dan nama kolom, dipakai di semua form. Indonesia di sini; Inggris memakai bawaan Laravel. */
 final class IdMessages
 {
     public static function messages(): array
     {
+        // Bahasa Inggris: pesan bawaan Laravel, ditambah beberapa yang khusus
+        if (app()->getLocale() === 'en') {
+            return [
+                'password.regex' => 'The password must contain both letters and numbers.',
+                'no_telp.regex' => 'The phone number must be 8-15 digits (a leading + is allowed), without spaces or dashes.',
+                'notes.required_if' => 'A note is required when the status is Rejected.',
+                'after_or_equal' => 'The :attribute may not be before the start date.',
+            ];
+        }
+
         return [
             'required' => ':attribute wajib diisi.',
             'required_if' => ':attribute wajib diisi.',
@@ -25,7 +35,7 @@ final class IdMessages
             'regex' => 'Format :attribute tidak valid.',
             'in' => ':attribute yang dipilih tidak valid.',
             'date' => ':attribute bukan tanggal/waktu yang valid.',
-            'after' => ':attribute harus setelah waktu mulai.',
+            'after_or_equal' => ':attribute tidak boleh sebelum tanggal mulai.',
             'file' => ':attribute harus berupa file.',
             'mimes' => ':attribute harus berupa file bertipe: :values.',
             'uploaded' => 'Unggah :attribute gagal. Periksa ukuran file atau batas unggah server (php.ini).',
@@ -38,6 +48,26 @@ final class IdMessages
 
     public static function attributes(): array
     {
+        if (app()->getLocale() === 'en') {
+            return [
+                'name' => 'full name',
+                'nrp' => 'NRP',
+                'program_studi' => 'study program',
+                'no_telp' => 'phone number',
+                'alergi' => 'allergies',
+                'pola_makan' => 'diet',
+                'current_password' => 'current password',
+                'payment_proof' => 'payment proof',
+                'judul' => 'title',
+                'deskripsi' => 'description',
+                'lokasi' => 'location',
+                'waktu_mulai' => 'start date',
+                'waktu_selesai' => 'end date',
+                'guidebook' => 'guide book file',
+                'notes' => 'note',
+            ];
+        }
+
         return [
             'name' => 'Nama lengkap',
             'nrp' => 'NRP',
@@ -52,8 +82,8 @@ final class IdMessages
             'judul' => 'Judul',
             'deskripsi' => 'Deskripsi',
             'lokasi' => 'Lokasi',
-            'waktu_mulai' => 'Waktu mulai',
-            'waktu_selesai' => 'Waktu selesai',
+            'waktu_mulai' => 'Tanggal mulai',
+            'waktu_selesai' => 'Tanggal selesai',
             'guidebook' => 'File guide book',
             'status' => 'Status',
             'notes' => 'Catatan',

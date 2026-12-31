@@ -24,6 +24,6 @@ class PasswordController extends Controller
         $request->user()->update(['password' => $data['password']]);
         $request->session()->regenerate();
 
-        return redirect($request->user()->homeUrl())->with('success', 'Password berhasil diganti.');
+        return redirect($request->user()->homeUrl())->with('success', __('Password berhasil diganti.'));
     }
 }

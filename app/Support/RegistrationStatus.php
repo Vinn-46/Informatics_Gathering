@@ -14,11 +14,11 @@ final class RegistrationStatus
         $deadline = config('event.pendaftaran.batas');
 
         if ($deadline && now()->greaterThan(Carbon::parse($deadline))) {
-            return 'Pendaftaran sudah ditutup.';
+            return __('Pendaftaran sudah ditutup.');
         }
 
         if (self::remaining() === 0) {
-            return 'Kuota peserta sudah penuh.';
+            return __('Kuota peserta sudah penuh.');
         }
 
         return null;

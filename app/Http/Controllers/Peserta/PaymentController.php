@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class PaymentController extends Controller
 {
+    /** Langkah 2 registrasi sekaligus halaman unggah ulang bukti pembayaran. */
     public function show(Request $request)
     {
         return view('peserta.payment', [
@@ -22,13 +23,14 @@ class PaymentController extends Controller
         $peserta = $request->user()->peserta()->firstOrFail();
 
         if ($peserta->status_payment === 'terverifikasi') {
-            return redirect()->route('dashboard')->with('error', 'Pembayaran Anda sudah terverifikasi.');
+            return redirect()->route('dashboard')->with('error', __('Pembayaran Anda sudah terverifikasi.'));
         }
 
         $request->validate([
             'payment_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'], // 5 MB
         ], IdMessages::messages(), IdMessages::attributes());
 
+        // Disimpan di storage privat dengan nama acak; hanya bisa dibuka lewat route yang dijaga login.
         $path = $request->file('payment_proof')->store('payment-proofs', 'local');
 
         if ($peserta->payment_proof_path) {
@@ -43,6 +45,6 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Bukti pembayaran terkirim. Panitia akan memverifikasinya.');
+            ->with('success', __('Bukti pembayaran terkirim. Panitia akan memverifikasinya.'));
     }
 }

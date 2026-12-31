@@ -16,10 +16,12 @@
     },
     "dependencies": {
         "flatpickr": "^4.6.13",
-        "lucide": "^1.96.0"
+        "lucide": "^1.96.0",
+        "pdfjs-dist": "^6.5.438"
     },
     "allowScripts": {
         "flatpickr@4.6.13": true,
-        "lucide@1.96.0": true
+        "lucide@1.96.0": true,
+        "pdfjs-dist@6.5.438": true
     }
 }
